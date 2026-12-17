@@ -847,9 +847,15 @@ ov.addEventListener('mousemove', e => {
   $('cur').textContent = '| cursor: ' + NAMES[c] + ' @ ' + G.odo + ' ' + x.toFixed(1) + ' (' + logAt(x).name + ')' + (PB.anch.length ? (PB.m ? ', pipebook ' : ', chainage ') + chFmt(xToCh(x)) : '');
   o.strokeStyle = 'rgba(59,74,140,.5)'; o.beginPath(); o.moveTo(Math.round(mx) + .5, MT); o.lineTo(Math.round(mx) + .5, MT + fr.ph); o.stroke();
   const yy = fr.sy(fr.V.indexOf(c) * S.gap); o.strokeStyle = 'rgba(59,74,140,.25)'; o.beginPath(); o.moveTo(ML, yy); o.lineTo(ML + fr.pw, yy); o.stroke();
-  o.font = '11px Segoe UI,system-ui,sans-serif'; const l1 = NAMES[c], l2 = G.odo + ' ' + x.toFixed(1), w = Math.max(o.measureText(l1).width, o.measureText(l2).width) + 10;
-  let bx = mx + 10; if (bx + w > ML + fr.pw) bx = mx - 10 - w; const by = Math.max(MT, yy - 34);
-  o.fillStyle = COL(c); o.fillRect(bx, by, w, 30); o.fillStyle = '#fff'; o.textAlign = 'left'; o.textBaseline = 'top'; o.fillText(l1, bx + 5, by + 3); o.fillText(l2, bx + 5, by + 16);
+  const nf = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const L = [[NAMES[c], 'bold 14px Segoe UI,system-ui,sans-serif', '#111'], [G.odo + '  ' + nf(x, 1) + ' mm', '13px Segoe UI,system-ui,sans-serif', '#111'], ['= ' + nf(x / 1000, 2) + ' m   ' + logAt(x).name, '12px Segoe UI,system-ui,sans-serif', '#444']];
+  if (PB.anch.length && PB.m && $('pbMode').value !== 'oddo') L.push(['pipebook ' + chFmt(xToCh(x)), '12px Segoe UI,system-ui,sans-serif', '#444']);
+  let w = 0; for (const t of L) { o.font = t[1]; w = Math.max(w, o.measureText(t[0]).width); } w += 30; const h = 10 + L.length * 18;
+  let bx = mx + 14; if (bx + w > ML + fr.pw) bx = mx - 14 - w; bx = Math.max(ML, bx); let by = yy - h - 8; if (by < MT) by = Math.min(MT + fr.ph - h, yy + 8); by = Math.max(MT, by);
+  o.save(); o.shadowColor = 'rgba(0,0,0,.25)'; o.shadowBlur = 6; o.shadowOffsetY = 2; o.fillStyle = '#fff'; o.fillRect(bx, by, w, h); o.restore();
+  o.strokeStyle = '#333'; o.lineWidth = 1; o.strokeRect(Math.round(bx) + .5, Math.round(by) + .5, Math.round(w), Math.round(h));
+  o.fillStyle = COL(c); o.fillRect(bx + 7, by + 8, 10, 12);
+  o.textAlign = 'left'; o.textBaseline = 'top'; L.forEach((t, i) => { o.font = t[1]; o.fillStyle = t[2]; o.fillText(t[0], bx + (i ? 7 : 22), by + 6 + i * 18); });
 });
 ov.addEventListener('mouseleave', () => { oClr(); $('cur').textContent = ''; drag = null; });
 let pick = null;
