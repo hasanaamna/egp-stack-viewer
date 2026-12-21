@@ -48,6 +48,18 @@ canvas{display:block}
 #ptxt{margin-top:6px;font-variant-numeric:tabular-nums;color:#374151}
 #perr{color:#b45309;margin-top:6px;white-space:pre-line;font-size:12px}
 input[type=file]{display:none}
+#mBox{margin:6px 12px 0;border:1px solid var(--line);background:#fff;border-radius:4px}
+#mRun{background:var(--on);border-color:var(--on);color:#fff}
+#mViz{padding:4px 10px}#mViz svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #d6dae0;border-radius:6px}#mViz .cap{font-size:12px;color:#444;margin:2px 0 4px}
+#mSum{white-space:pre-line;padding:6px 10px;border-bottom:1px solid var(--line);background:#f7f6f2;font-size:12.5px}
+#mWrap{max-height:300px;overflow:auto}
+#mZone{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}#mZone th{background:#efede7;text-align:left;font-weight:600;padding:3px 8px;border-bottom:1px solid var(--line)}#mZone td{padding:2px 8px;border-bottom:1px solid #f0eee8;white-space:nowrap}#mZone tr.r{cursor:pointer}#mZone tr.r:hover td{background:#eef0f8}#mZW{border-bottom:1px solid var(--line);max-height:170px;overflow:auto}
+#mTab{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+#mTab th{position:sticky;top:0;background:#efede7;text-align:left;font-weight:600;padding:3px 8px;border-bottom:1px solid var(--line)}
+#mTab td{padding:2px 8px;border-bottom:1px solid #f0eee8;white-space:nowrap}
+#mTab tr.r{cursor:pointer}#mTab tr.r:hover td{background:#eef0f8}#mTab tr.sel td{background:#e3e7f7}
+.st{display:inline-block;padding:0 6px;border-radius:8px;font-weight:600;font-size:11px}
+.st.ok{background:#dcfce7;color:#166534}.st.weak{background:#fef3c7;color:#92400e}.st.miss{background:#fee2e2;color:#991b1b}.st.extra{background:#e5e7eb;color:#374151}.st.na{background:#f3f4f6;color:#6b7280}
 </style></head><body>
 <div id="start">
  <h1>EGP Stack Viewer</h1>
@@ -72,6 +84,7 @@ input[type=file]{display:none}
 <div class="bar" id="wbar"><span class="lab">Add welds at</span><input id="wAt" type="text" style="width:220px" placeholder="e.g. 4840000, 4852150"><button id="wAdd">Add</button><button id="wPlace" title="Then click the chart where the weld is">Place on chart</button><span class="lab">or every</span><input id="wEvery" type="number" step="any" min="0.5" style="width:70px" placeholder="12"><span class="lab">m from</span><input id="wFrom" type="number" step="any" style="width:110px"><span class="lab">to</span><input id="wTo" type="number" step="any" style="width:110px" placeholder="end of run"><button id="wSeries">Add series</button><button id="wSave" title="Download the weld list as a CSV file">Save weld list</button></div>
 <div class="bar" id="pbRow"><span class="lab">Pipebook</span><button id="pbLoad" title="Excel pipe book (.xlsx) or a CSV with chainage (km), pipe length (m), bend type and angle">Load pipebook</button><input id="pbFile" type="file" accept=".xlsx,.csv" hidden><select id="pbSheet" hidden></select><span class="lab" id="pbInfo">Load your pipe book to mark only its welds and show its bends.</span></div>
 <div class="bar" id="pbRow2" hidden><span class="lab" id="pbModeL">Place welds by</span><select id="pbMode" title="How pipebook distances are matched to your data odometer"><option value="zero">start of data = pipebook 0 m</option><option value="oddo">Oddo = ODDO distance (1:1)</option><option value="run">stretch pipebook to the loaded run</option><option value="logs">Datalogs column, log by log</option></select><span class="lab" id="pbZL">pipebook 0 m at ODDO</span><input id="pbZ" type="number" step="any" style="width:120px" placeholder="mm" title="ODDO (mm) where the pipebook starts. Filled with the first ODDO of the loaded data; type another value and press Enter to move it."><button id="pbZS" title="Use the first ODDO of the loaded data as pipebook 0 m">Start of data</button><span class="lab">Line up: weld at</span><input id="pbX" type="number" step="any" style="width:110px" placeholder="ODDO mm"><button id="pbSelW" title="Fill in the weld you selected on the chart (click a W marker first)">Use selected weld</button><span class="lab" id="pbChLab">is at chainage</span><input id="pbCh" type="number" step="any" style="width:105px" placeholder="km"><span class="lab">or joint</span><select id="pbJ" style="max-width:260px"></select><button id="pbAdd">Line up</button><span id="pbAnch"></span><label class="lab"><input type="checkbox" id="pbSnap" checked> snap to a found jump within</label><input id="pbTol" type="number" step="any" min="0" value="0.5" style="width:50px"><span class="lab">m</span><label class="lab"><input type="checkbox" id="pbOnly" checked> mark only pipebook welds</label><label class="lab" title="Draw the weld fluctuation (weld signal) at every pipebook weld, with the width, strength and direction set in the Add weld signal row"><input type="checkbox" id="pbSig" checked> add weld fluctuation at each pipebook weld</label><label class="lab" title="Draw a bend signature over every pipebook bend pipe, sized by its angle in the pipebook (display only, not measured)"><input type="checkbox" id="pbBSig" checked> add bend signal at each pipebook bend</label><span class="lab">strength per 10°</span><input id="pbBAmp" type="number" step="0.1" min="0" value="2" style="width:50px"><label class="lab"><input type="checkbox" id="pbBend" checked> show bends</label><button id="pbClear">Remove pipebook</button></div>
+<div class="bar" id="mRow" hidden><span class="lab"><b style="color:var(--ink)">Match pipebook with data</b></span><button id="mRun" title="For every pipebook weld, look for a weld the viewer found in your datalogs at or near it; for every bend, look for a bend in the measured sensor lines and in PITCH/YAW">Match with data</button><select id="mMeth" title="New: finds weld spikes in the raw arm signals and fits the pipebook stretch by stretch. First version: looks up each pipebook weld in the welds the viewer found, at the line-up position"><option value="2">Weld spikes + fit (new)</option><option value="1">Direct (first version)</option></select><span class="lab">weld counts as matched within</span><input id="mTol" type="number" step="any" min="0.05" value="1.5" style="width:55px"><span class="lab">m</span><label class="lab" id="mLevL" title="A weld spike must rise this many times above the usual level of the arm signals around it. Lower = more welds found, but more false ones"><span>weld spikes at least</span> <select id="mLev"><option value="3.5">3.5x (sensitive)</option><option value="4.5" selected>4.5x (normal)</option><option value="7">7x (strict)</option></select> the usual level</label><label class="lab" id="mQL" title="0 trusts your line-up (only scale and phase are fitted in each stretch). Larger values let each stretch slide along the pipebook to where it fits best; many places can fit equally well because pipes are about the same length"><span>pipe shift allowed</span> <select id="mQ"><option value="0" selected>0 (use my line-up)</option><option value="10">up to 10 pipes</option><option value="50">up to 50 pipes</option><option value="-1">anywhere in the pipebook</option></select></label><label class="lab" id="mDriftL" hidden title="Follow the odometer drift: each search is centred on the pipebook position plus the offset of the last matched welds"><input type="checkbox" id="mDrift" checked> follow odometer drift</label><span class="lab">show</span><select id="mFilt"><option value="all">everything</option><option value="bad">only not matched</option><option value="weld">welds</option><option value="bend">bends and other features</option><option value="extra">welds in data, not in pipebook</option></select><label class="lab"><input type="checkbox" id="mShow" checked> marks on chart</label><label class="lab" title="On the chart, show only the matched pipebook welds (green) and hide every other mark"><input type="checkbox" id="mOnly" checked> only matched welds on chart</label><button id="mApply" disabled title="Line the pipebook up with the data using this fit (every matched weld becomes a line-up point). Then the pipebook welds and bends on the chart sit on the weld spikes inside the stretches. Pipe numbers are only as certain as the check in the summary says">Use fit as line-up</button><button id="mSave" disabled title="Download the match result as a CSV file">Save match report</button><button id="mOff" disabled>Hide match</button></div>
 <div class="bar">
  <span class="lab">Noise filter</span><span id="nf"></span>
  <span class="sl"><span class="lab">Line gap</span><input id="gap" type="range" min="0.1" max="1.5" step="0.05" value="0.6"><b id="gapv"></b></span>
@@ -86,12 +99,60 @@ input[type=file]{display:none}
 <div class="bar" id="zbar"><span class="lab">Smooth a stretch</span><button id="zPick">Select on chart</button><button id="zWhole" title="Fill from/to with the whole loaded run">Whole run</button><span class="lab">from</span><input id="zFrom" type="number" step="any"><span class="lab">to</span><input id="zTo" type="number" step="any"><select id="zLev"></select><label class="lab"><input type="checkbox" id="zSens"> only the sensors shown now (pick them above first)</label><button id="zAdd">Add</button><span id="zList"></span><button id="zClear">Clear stretches</button></div>
 <div class="bar" id="xbar"><span class="lab">Add waves</span><button id="xPick">Select on chart</button><span class="lab">from</span><input id="xFrom" type="number" step="any"><span class="lab">to</span><input id="xTo" type="number" step="any"><span class="lab">wave length</span><input id="xWl" type="number" step="any" min="0.05" value="0.6" style="width:60px"><span class="lab">m, strength</span><input id="xAmp" type="range" min="0.05" max="1.5" step="0.05" value="0.15"><b id="xAmpv"></b><label class="lab"><input type="checkbox" id="xSens"> only the sensors shown now</label><button id="xAdd">Add</button><span id="xList"></span><button id="xClear">Clear waves</button></div>
 <div class="bar" id="ybar"><span class="lab">Add weld signal at</span><input id="yAt" type="text" placeholder="distances in mm, e.g. 5712500, 5724300" style="width:230px"><button id="yAdd">Add</button><button id="yPlace">Place on chart</button><button id="yAll" title="Put a weld signal at every weld marked on the chart now (the pipebook welds when a pipebook is loaded), with the width, strength and direction set here">At all welds</button><span class="lab">width</span><input id="yW" type="number" step="any" min="0.05" value="5.5" style="width:55px"><span class="lab">m, strength</span><input id="yAmp" type="range" min="0.2" max="3" step="0.1" value="1.5"><b id="yAmpv"></b><span class="lab" title="How much each weld fluctuation differs from the others, at random (0 = all the same)">variation</span><input id="yVar" type="range" min="0" max="60" step="5" value="30" style="width:80px"><b id="yVarv"></b><span class="lab">direction</span><select id="yDir"><option value="1">up</option><option value="-1">down</option><option value="0">mixed</option></select><label class="lab"><input type="checkbox" id="ySens"> only the sensors shown now</label><span id="yList"></span><button id="yClear">Clear weld signals</button></div>
+<div id="mBox" hidden><div id="mSum"></div><div id="mViz"></div><div id="mZW" hidden><table id="mZone"></table></div><div id="mWrap"><table id="mTab"></table></div></div>
 <div id="title"></div><div id="warn"></div>
 <div id="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
 <input id="pan" type="range" min="0" max="1000" value="0">
 <div class="note">Save images per log (top row) saves one clean PNG of every loaded log as drawn now (the lines with the added weld and bend signals, chosen sensors and scale, but no weld, bend or added-signal boxes or labels), named after the log, with _with_added_signals in the name and a PNG Description note when the log has added signals; pick a folder when asked (or they go to Downloads). Drag the chart to move along the line, mouse wheel to zoom at the pointer, double-click to see the whole selection. Each channel is centred on its own median in the window. Scale: Fit view sizes each line by its spread (2nd to 98th percentile) in the window, so heights change as you move; Each log sizes each line by its spread over its whole log file, so a noisy log cannot flatten its neighbour; Fixed keeps the heights locked (Lock here takes them from the current window). W marks: at least 60% of channels jump together within 0.6 m (likely girth weld). Click a W marker to select it (red), then Remove weld or the Delete key to drop a false one; Undo reverses the last weld change and Reset welds goes back to the found list. Add welds by typing distances, by Place on chart, or every N m (pipe joint length); added welds are purple and marked +, and Save weld list downloads them all as CSV. Add waves lays a smooth wiggle over the drawn lines in a chosen stretch (wave length in m, strength in row heights); it is display only, shaded orange and labelled, and is never written to your CSV files or used for weld finding. Add weld signal draws a weld-like jump across the sensors at the distances you type or click (width in m, strength in row heights, up, down or mixed); like added waves it is display only, shaded pink and labelled ADDED WELD, and is never written to your CSV files, the weld list or weld finding. Pipebook: load your pipe book. If it has a Datalogs column (the log number at the weld where each log starts) it lines itself up with the loaded logs; otherwise line it up by telling the viewer that one weld (type its ODDO value or select its W marker) is at a chainage or joint from the book; a second line-up point further along corrects odometer drift between the two. After that only the pipebook welds are marked (blue, dashed), snapped to the nearest jump the viewer found if one is close, and the bend pipes are shaded green with their type and angle. Place welds by: start of data = pipebook 0 m (default) puts pipebook 0 m at the first ODDO of the loaded data (or the ODDO you type in pipebook 0 m at ODDO, Enter to apply; Start of data refills it) and places every weld and bend at that ODDO plus its pipebook metres; Oddo = ODDO distance puts each pipebook weld at its Oddo metres on the odometer (pipebook 11422.94 m = 11422940 mm); stretch pipebook to the loaded run spreads the whole pipebook evenly from the start to the end of the loaded logs; Datalogs column pins every loaded log start to the pipebook distance of that log number. Untick mark only pipebook welds to see the found welds again. add weld fluctuation at each pipebook weld (on by default) draws a weld signal at every pipebook weld with the width, strength and direction in the Add weld signal row (default 5.5 m, 1.5, up); variation (default 30%) makes each weld signal randomly a little wider or narrower, stronger or weaker and lopsided, and the same weld always looks the same. add bend signal at each pipebook bend (on by default) draws a bend signature over every pipebook bend pipe: a smooth shift over the whole bend length that goes one way on the sensors on one side of the pipe and the other way on the opposite side, sized by the bend angle from the pipebook (strength per 10°, default 2), with the same random variation; it is display only and labelled added signal; change those and the pipebook weld signals are redrawn. At all welds (in the Add weld signal row) puts a weld signal on every weld marked now in one click. Flatten weld spikes cuts 0.4 m each side of every weld shown out of the lines. <span id="binfo"></span></div>
 </div>
 <script id="wk" type="text/plain">
+const LIVE = ['F1H1','F1H2','F1H3','F1H4','F2H1','F2H2','F2H3','F2H4','F3H1','F3H2','F5H1','F5H2','F5H3','F5H4','F6H1','F6H2','F6H3','F6H4','F7H1','F7H2','F9H1','F9H2','F9H3','F9H4','F10H1','F10H2','F10H3','F10H4','F11H1','F11H2']; // the 30 calibrated arms of the 26 in tool
+const BLK = 150, ACT = 100; // 0.1 s blocks (1500 rows/s); a block counts as moving when the median arm range inside it is above ACT raw units (a still tool reads 13 to 35)
+const med = a => { const t = Float32Array.from(a).sort(); return t[t.length >> 1]; };
+function blockMove(Vl, n, NL) {
+  const nb = Math.ceil(n / BLK), mv = new Uint8Array(nb), rg = new Float32Array(NL);
+  for (let b = 0; b < nb; b++) {
+    const a = b * BLK, z = Math.min(n, a + BLK); if (z - a < 20) { mv[b] = b ? mv[b - 1] : 0; continue; }
+    for (let k = 0; k < NL; k++) { let lo = Infinity, hi = -Infinity; for (let i = a; i < z; i++) { const v = Vl[i * NL + k]; if (v < lo) lo = v; if (v > hi) hi = v; } rg[k] = hi - lo; }
+    mv[b] = med(rg) > ACT ? 1 : 0;
+  }
+  return mv;
+}
+// weld kick strength per row: how many times the usual noise the typical (median) arm moves away from its own slow baseline
+function kickMetric(Vl, n, NL) {
+  const mz = new Float32Array(n), Z = new Float32Array(n * NL), sm = new Float32Array(n), res = new Float32Array(n), ps = new Float64Array(n + 1);
+  const B = BLK, nbk = Math.ceil(n / B), bm = new Float32Array(nbk), rm = new Float32Array(nbk), m4 = Math.ceil(n / 4), sa = new Float32Array(m4);
+  for (let k = 0; k < NL; k++) {
+    ps[0] = 0; for (let i = 0; i < n; i++) ps[i + 1] = ps[i] + Vl[i * NL + k];
+    for (let i = 0; i < n; i++) { const a = Math.max(0, i - 7), b = Math.min(n - 1, i + 7); sm[i] = (ps[b + 1] - ps[a]) / (b - a + 1); }
+    for (let j = 0; j < nbk; j++) bm[j] = med(sm.subarray(j * B, Math.min(n, (j + 1) * B)));
+    for (let j = 0; j < nbk; j++) rm[j] = med(bm.subarray(Math.max(0, j - 5), Math.min(nbk, j + 6)));
+    for (let i = 0; i < n; i++) { const f = (i + 0.5) / B - 0.5, j = Math.max(0, Math.min(nbk - 1, Math.floor(f))), j2 = Math.min(nbk - 1, j + 1), t = Math.max(0, Math.min(1, f - j)); res[i] = sm[i] - (rm[j] + (rm[j2] - rm[j]) * t); }
+    let q = 0; for (let i = 0; i < n; i += 4) sa[q++] = res[i];
+    const s1 = sa.subarray(0, q).sort(), md = s1[q >> 1]; for (let i = 0; i < q; i++) s1[i] = Math.abs(s1[i] - md);
+    const sg = 1.4826 * s1.sort()[q >> 1] + 1e-9;
+    for (let i = 0; i < n; i++) Z[i * NL + k] = Math.abs(res[i]) / sg;
+  }
+  const t = new Float32Array(NL), h = NL >> 1;
+  for (let i = 0; i < n; i++) { const o = i * NL; for (let k = 0; k < NL; k++) t[k] = Z[o + k]; t.sort(); mz[i] = (t[h - 1] + t[h]) / 2; }
+  return mz;
+}
+// weld candidates: isolated peaks of the kick strength, judged against the usual level of the moving stretches around them (median over about 9 s, idle stretches left out)
+function kickEvents(Xr, mz, mv, n) {
+  const B = BLK, nbk = Math.ceil(n / B), bm = new Float32Array(nbk).fill(NaN), rb = new Float32Array(nbk).fill(NaN), tmp = [];
+  for (let j = 0; j < nbk; j++) if (mv[j]) bm[j] = med(mz.subarray(j * B, Math.min(n, (j + 1) * B)));
+  for (let j = 0; j < nbk; j++) { tmp.length = 0; for (let q = Math.max(0, j - 30), e = Math.min(nbk - 1, j + 30); q <= e; q++) if (bm[q] === bm[q]) tmp.push(bm[q]); if (tmp.length >= 3) { tmp.sort((p, q) => p - q); rb[j] = tmp[tmp.length >> 1]; } }
+  const H = 150, ex = [], emz = [], ebg = [], dq = new Int32Array(n + 1); let h = 0, t = 0, last = -1e9;
+  for (let i = 0; i < n + H; i++) {
+    if (i < n) { while (t > h && mz[dq[t - 1]] <= mz[i]) t--; dq[t++] = i; }
+    const c = i - H; if (c < 0) continue;
+    while (dq[h] < c - H) h++;
+    if (mz[c] !== mz[dq[h]]) continue;
+    const j = (c / B) | 0; if (!mv[j]) continue; const bg = Math.max(rb[j], 0.5);
+    if (rb[j] === rb[j] && mz[c] >= 3 && mz[c] >= 2.5 * bg && c - last > 150) { ex.push(Xr[c]); emz.push(mz[c]); ebg.push(bg); last = c; }
+  }
+  return { ex: Float64Array.from(ex), emz: Float32Array.from(emz), ebg: Float32Array.from(ebg) };
+}
 self.onmessage = async e => {
   const { id, file, odo, gmin, bin } = e.data;
   try {
@@ -100,7 +161,10 @@ self.onmessage = async e => {
     const head = txt.slice(0, p).replace(/\r$/, '').split(',').map(s => s.trim().replace(/^"|"$/g, ''));
     const oi = head.indexOf(odo); if (oi < 0) throw new Error('no ' + odo + ' column');
     const H = []; for (let f = 1; f <= 12; f++) for (let h = 1; h <= 4; h++) { const k = head.indexOf('F' + f + 'H' + h); if (k < 0) throw new Error('no F' + f + 'H' + h + ' column'); H.push(k); }
+    const LC = LIVE.map(nm => { const m = /^F(\d+)H(\d+)$/.exec(nm); return (+m[1] - 1) * 4 + (+m[2] - 1); }), NL = LC.length;
+    const iP = head.indexOf('PITCH'), iY = head.indexOf('YAW'), hasI = iP >= 0 && iY >= 0, DG = Math.PI / 180;
     let lo = Infinity, hi = -Infinity, cap = 4096, sums = new Float64Array(48 * cap), cnt = new Float64Array(cap), base = null, rows = 0, bad = 0, first = NaN, last = NaN;
+    let capR = 1 << 17, Xr = new Float64Array(capR), Gr = new Int32Array(capR), Vl = new Float32Array(capR * NL), Pr = new Float32Array(capR), Sr = new Float32Array(capR), Cr = new Float32Array(capR);
     const v = new Float64Array(48);
     let s = p + 1; const n = txt.length;
     while (s < n) {
@@ -122,13 +186,22 @@ self.onmessage = async e => {
       }
       cnt[li]++; for (let c = 0; c < 48; c++) sums[c * cap + li] += v[c];
       if (gi < lo) lo = gi; if (gi > hi) hi = gi;
+      if (rows >= capR) { capR *= 2; let t2 = new Float64Array(capR); t2.set(Xr); Xr = t2; let t3 = new Int32Array(capR); t3.set(Gr); Gr = t3; let t4 = new Float32Array(capR * NL); t4.set(Vl); Vl = t4; let t5 = new Float32Array(capR); t5.set(Pr); Pr = t5; t5 = new Float32Array(capR); t5.set(Sr); Sr = t5; t5 = new Float32Array(capR); t5.set(Cr); Cr = t5; }
+      Xr[rows] = x; Gr[rows] = gi; for (let k = 0; k < NL; k++) Vl[rows * NL + k] = v[LC[k]];
+      if (hasI) { const pp = +a[iP], yw = +a[iY]; if (pp === pp && yw === yw) { Pr[rows] = pp; Sr[rows] = Math.sin(yw * DG); Cr[rows] = Math.cos(yw * DG); } else Pr[rows] = NaN; } else Pr[rows] = NaN;
       if (rows === 0) first = x; last = x; rows++;
     }
     if (!rows) throw new Error('no readable rows');
     const m = hi - lo + 1, os = new Float32Array(48 * m), oc = new Float32Array(m), off = lo - base;
     for (let c = 0; c < 48; c++) for (let i = 0; i < m; i++) os[c * m + i] = sums[c * cap + off + i];
     for (let i = 0; i < m; i++) oc[i] = cnt[off + i];
-    self.postMessage({ id, ok: true, lo, m, sums: os, cnt: oc, rows, bad, first, last }, [os.buffer, oc.buffer]);
+    // moving blocks, weld kick strength per bin, weld candidates, and pitch / yaw of the moving rows per bin
+    const mv = blockMove(Vl, rows, NL); let any = false; for (let b = 0; b < mv.length; b++) if (mv[b]) { any = true; break; }
+    const wm = new Float32Array(m), oa = new Float32Array(3 * m), oac = new Float32Array(m);
+    let ex = new Float64Array(0), emz = new Float32Array(0), ebg = new Float32Array(0);
+    if (any && rows >= 400 && rows <= 1500000) { const mzr = kickMetric(Vl, rows, NL), K = kickEvents(Xr, mzr, mv, rows); ex = K.ex; emz = K.emz; ebg = K.ebg; }
+    for (let r = 0; r < rows; r++) if (mv[(r / BLK) | 0]) { const b = Gr[r] - lo; wm[b]++; if (hasI && Pr[r] === Pr[r]) { oa[b] += Pr[r]; oa[m + b] += Sr[r]; oa[2 * m + b] += Cr[r]; oac[b]++; } }
+    self.postMessage({ id, ok: true, lo, m, sums: os, cnt: oc, aux: hasI, asum: oa, acnt: oac, wm, ex, emz, ebg, rows, bad, first, last }, [os.buffer, oc.buffer, oa.buffer, oac.buffer, wm.buffer, ex.buffer, emz.buffer, ebg.buffer]);
   } catch (err) { self.postMessage({ id, ok: false, err: String(err && err.message || err) }); }
 };
 </script>
@@ -195,7 +268,7 @@ async function load(list) {
   info.sort((a, b) => Math.min(a.first, a.last) - Math.min(b.first, b.last));
   const gmin = Math.min(...info.map(f => Math.min(f.first, f.last))) - 1000, gmax = Math.max(...info.map(f => Math.max(f.first, f.last))) + 1000;
   const k = Math.max(1, Math.ceil((gmax - gmin) / BASESTEP / MAXBINS)), bin = BASESTEP * k, nb = Math.ceil((gmax - gmin) / bin) + 1;
-  const sums = new Float32Array(NC * nb), cnt = new Float32Array(nb);
+  const sums = new Float32Array(NC * nb), cnt = new Float32Array(nb), aS = new Float32Array(3 * nb), aC = new Float32Array(nb), mvc = new Float32Array(nb), SPK = []; let hasImu = false;
   const totalMB = info.reduce((s, f) => s + f.file.size, 0) / 1048576;
   const wurl = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'text/javascript' }));
   const NW = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1, info.length));
@@ -208,7 +281,10 @@ async function load(list) {
       w.onmessage = e => {
         const r = e.data, f = info[r.id];
         if (r.ok) {
-          for (let i = 0; i < r.m; i++) { const gi = r.lo + i; if (gi < 0 || gi >= nb) continue; cnt[gi] += r.cnt[i]; for (let c = 0; c < NC; c++) sums[c * nb + gi] += r.sums[c * r.m + i]; }
+          for (let i = 0; i < r.m; i++) { const gi = r.lo + i; if (gi < 0 || gi >= nb) continue; cnt[gi] += r.cnt[i]; for (let c = 0; c < NC; c++) sums[c * nb + gi] += r.sums[c * r.m + i]; if (r.aux && r.acnt[i]) { aC[gi] += r.acnt[i]; for (let c = 0; c < 3; c++) aS[c * nb + gi] += r.asum[c * r.m + i]; } }
+          if (r.aux) hasImu = true;
+          for (let i = 0; i < r.m; i++) { const gi = r.lo + i; if (gi >= 0 && gi < nb) mvc[gi] += r.wm[i]; }
+          for (let i = 0; i < r.ex.length; i++) SPK.push([r.ex[i], r.emz[i], r.ebg[i]]);
           f.first = r.first; f.last = r.last; f.ok = true; rows += r.rows; bad += r.bad;
         } else errs.push(f.name + ': ' + r.err);
         done++; doneMB += f.file.size / 1048576;
@@ -242,13 +318,16 @@ async function load(list) {
   let s0 = 0, s1 = nb - 1; while (s0 < nb && !(cnt[s0] > 0)) s0++; while (s1 > s0 && !(cnt[s1] > 0)) s1--;
   const nb2 = s1 - s0 + 1, y2 = new Float32Array(NC * nb2);
   for (let c = 0; c < NC; c++) y2.set(y.subarray(c * nb + s0, c * nb + s1 + 1), c * nb2);
+  let imu = null; // PITCH (deg) and YAW (as sin, cos) per bin, NaN where no reading; used only by Match with data
+  if (hasImu) { imu = { p: new Float32Array(nb2), s: new Float32Array(nb2), c: new Float32Array(nb2) }; for (let i = 0; i < nb2; i++) { const n = aC[s0 + i]; imu.p[i] = n ? aS[s0 + i] / n : NaN; imu.s[i] = n ? aS[nb + s0 + i] / n : NaN; imu.c[i] = n ? aS[2 * nb + s0 + i] / n : NaN; } }
   const logs = good.map(f => ({ name: logName(f.name), short: short(f.name), a: Math.min(f.first, f.last), b: Math.max(f.first, f.last) })).sort((p, q) => p.a - q.a);
   const warn = [];
   const ov2 = []; for (let i = 1; i < logs.length; i++) if (logs[i].a < logs[i - 1].b - 1000) ov2.push(logs[i - 1].name + ' / ' + logs[i].name);
   if (ov2.length) warn.push(ov2.length + ' pair(s) of files cover the same ' + odo + ' stretch (' + ov2.slice(0, 3).join(', ') + (ov2.length > 3 ? ', ...' : '') + '); their lines are averaged together there. Pick one copy of each log to avoid this.');
   if (bad) warn.push(bad.toLocaleString() + ' unreadable rows skipped.');
   if (errs.length) warn.push(errs.length + ' file(s) skipped: ' + errs.slice(0, 3).join('; ') + (errs.length > 3 ? ' ...' : ''));
-  S.zones = []; S.fx = []; S.fw = []; S.fb = []; S.placeSig = false; G = { x0: gmin + s0 * bin, step: bin, nb: nb2, y: y2, logs, welds: [], odo, rows, files: good.length, mb: totalMB, warn };
+  S.zones = []; S.fx = []; S.fw = []; S.fb = []; S.placeSig = false; SPK.sort((p, q) => p[0] - q[0]); const spk = { n: SPK.length, x: Float64Array.from(SPK, v => v[0]), z: Float32Array.from(SPK, v => v[1]), bg: Float32Array.from(SPK, v => v[2]) };
+  G = { x0: gmin + s0 * bin, step: bin, nb: nb2, y: y2, imu, mv: mvc.slice(s0, s1 + 1), spk, logs, welds: [], odo, rows, files: good.length, mb: totalMB, warn }; PM.on = false; PM.rows = []; PM.extra = []; PM.zones = [];
   cache.clear(); statCache.clear();
   prog(1, 1, 'Finding welds ...'); await tick();
   G.welds = await findWelds(G, (c) => prog(c, NC, 'Finding welds, channel ' + c + ' of ' + NC));
@@ -257,7 +336,7 @@ async function load(list) {
   PB.applied = false; if (PB.j.length && (PB.auto || (!PB.anch.length && (PB.j.m || PB.j.logs)))) { PB.anch = pbAuto(); PB.auto = PB.anch.length > 0; } pbCompute(); if (PB.anch.length && $('pbOnly').checked) pbApply(true); pbInfo();
   const sec = (performance.now() - t0) / 1000;
   $('binfo').textContent = 'Loaded ' + G.files + ' files, ' + rows.toLocaleString() + ' rows, ' + totalMB.toFixed(0) + ' MB in ' + sec.toFixed(1) + ' s. ' + odo + ' binned every ' + bin + ' mm.';
-  buildLogButtons();
+  buildLogButtons(); mRender();
   Object.assign(S, DEF); showAll();
   $('start').hidden = true; $('app').hidden = false; window.scrollTo(0, 0); draw();
 }
@@ -297,6 +376,7 @@ async function findWelds(G, cb) {
     }
     if (c % 4 === 3) { cb(c + 1); await tick(); }
   }
+  G.act = act; G.live = live;
   if (!live) return [];
   const welds = [], maxLen = Math.max(1, Math.floor(600 / G.step)), merge = 1000;
   let i = 0;
@@ -612,7 +692,7 @@ $('pbFile').onchange = async e => {
     const sel = $('pbSheet'); sel.textContent = '';
     sheets.forEach((s, i) => { const o = document.createElement('option'); o.value = i; PB.m = !!s.j.m; o.textContent = s.name + ' (' + s.j.length + ' pipes, ' + chFmt(s.j[0].ch, 3) + ' to ' + chFmt(s.j[s.j.length - 1].ch, 3) + ')'; sel.appendChild(o); });
     let best = 0; sheets.forEach((s, i) => { if (s.j.length > sheets[best].j.length) best = i; }); sel.value = best; sel.hidden = sheets.length < 2;
-    pbSetSheet(best); $('pbRow2').hidden = false;
+    pbSetSheet(best); $('pbRow2').hidden = false; $('mRow').hidden = false;
     if (PB.auto) { pbApply(); pbInfo(); S.msg = 'Pipebook loaded and placed by ' + $('pbMode').selectedOptions[0].textContent + '. Only its ' + PB.w.length + ' welds in the loaded run are marked now, ' + PB.w.filter(r => r.snap).length + ' of them on a jump the viewer found.'; }
     else S.msg = PB.j.logs ? 'Pipebook loaded, but none of the loaded log numbers are in its Datalogs column. Line it up by hand: select a weld you know, click Use selected weld, type its pipebook distance or pick its joint, and click Line up.' : 'Pipebook loaded. Now line it up: select a weld you know (click its W marker), click Use selected weld, then type its chainage or pick its joint, and click Line up.';
   } catch (err) { $('pbInfo').textContent = 'Could not read ' + f.name + ': ' + err.message; }
@@ -648,7 +728,7 @@ $('pbZ').onchange = () => { PB.zUser = true; pbZgo(); };
 $('pbZS').onclick = () => { if (!G) return; PB.zUser = false; $('pbZ').value = fullA().toFixed(1); pbZgo(); };
 $('pbMode').onchange = () => { if (!PB.j.length || !PB.j.m || ($('pbMode').value === 'logs' && !PB.j.logs)) { S.msg = $('pbMode').value === 'logs' ? 'This choice needs a pipebook with a Datalogs column.' : 'This choice needs a pipebook with an Oddo column in metres.'; draw(); return; } PB.anch = pbAuto(); PB.auto = PB.anch.length > 0; pbCompute(); pbApply(true); pbInfo(); S.msg = 'Pipebook welds now placed by ' + $('pbMode').selectedOptions[0].textContent + ': ' + PB.w.length + ' welds in the loaded run, ' + PB.w.filter(r => r.snap).length + ' on a jump the viewer found.'; draw(); };
 $('pbBend').onchange = () => draw();
-$('pbClear').onclick = () => { pbRestore(); Object.assign(PB, { sheets: [], j: [], w: [], bends: [], byX: new Map(), anch: [], name: '', m: false, auto: false }); $('pbRow2').hidden = true; $('pbSheet').hidden = true; $('pbInfo').textContent = 'Load your pipe book to mark only its welds and show its bends.'; S.msg = 'Pipebook removed. The found welds are back.'; draw(); };
+$('pbClear').onclick = () => { pbRestore(); Object.assign(PB, { sheets: [], j: [], w: [], bends: [], byX: new Map(), anch: [], name: '', m: false, auto: false }); $('pbRow2').hidden = true; $('mRow').hidden = true; PM.on = false; PM.rows = []; mRender(); $('pbSheet').hidden = true; $('pbInfo').textContent = 'Load your pipe book to mark only its welds and show its bends.'; S.msg = 'Pipebook removed. The found welds are back.'; draw(); };
 function pbAuto() {
   const md = $('pbMode').value, J = PB.j;
   if (G && J.m && md === 'zero') { if (!PB.zUser || !isFinite(parseFloat($('pbZ').value))) $('pbZ').value = fullA().toFixed(1); const z = parseFloat($('pbZ').value); return [{ x: z, ch: 0 }, { x: z + 1e6, ch: 1 }]; }
@@ -684,6 +764,7 @@ function pbCompute() {
     const r = { x, ch: p.ch, lab: p.lab, snap }; PB.w.push(r); PB.byX.set(x, r);
   }
   PB.w.sort((p, q) => p.x - q.x);
+  if (PM.on) setTimeout(() => { runMatch(true); draw(); }, 0);
   J.forEach(j => { if (!j.bt || !(j.len > 0)) return; const a = chToX(j.ch), b = chToX(j.ch + j.len / 1000); if (b < lo || a > hi) return; PB.bends.push({ a, b, deg: degNum(j.ang), t: (/^bend$/i.test(j.bt) ? 'BEND' : /bend/i.test(j.bt) ? j.bt.toUpperCase() : 'BEND ' + j.bt) + (j.ang ? ' ' + j.ang : '') }); });
 }
 function pbApply(force) {
@@ -710,6 +791,258 @@ function pbInfo() {
   if (PB.auto) { const sp = document.createElement('span'); sp.className = 'zc'; const t = document.createElement('span'); const md = $('pbMode').value; t.textContent = md === 'zero' ? 'pipebook 0 m = ' + G.odo + ' ' + (+$('pbZ').value).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' mm' : md === 'oddo' ? 'pipebook Oddo m = ' + G.odo + ' m' : md === 'run' ? 'stretched: ' + (PB.anch[0].x / 1000).toFixed(1) + ' m = ' + chFmt(PB.anch[0].ch, 1) + ', ' + (PB.anch[1].x / 1000).toFixed(1) + ' m = ' + chFmt(PB.anch[1].ch, 1) : 'lined up by datalog numbers (' + PB.anch.length + ' points)'; const x = document.createElement('button'); x.textContent = '\u00d7'; x.title = 'Drop the automatic line-up'; x.onclick = () => { PB.anch = []; PB.auto = false; pbCompute(); pbApply(); pbRestore(); pbInfo(); draw(); }; sp.append(t, x); box.appendChild(sp); return; }
   PB.anch.forEach((q, i) => { const sp = document.createElement('span'); sp.className = 'zc'; const t = document.createElement('span'); t.textContent = q.x.toFixed(0) + ' = ' + chFmt(q.ch); t.style.cursor = 'pointer'; t.title = 'Click to go there'; t.onclick = () => { if (q.x < S.ra || q.x > S.rb) { S.log = -1; S.ra = fullA(); S.rb = fullB(); } setView(q.x - 2000, 4000); draw(); };
     const x = document.createElement('button'); x.textContent = '\u00d7'; x.title = 'Remove this line-up point'; x.onclick = () => { PB.anch.splice(i, 1); pbCompute(); pbApply(); if (!PB.anch.length) pbRestore(); pbInfo(); draw(); }; sp.append(t, x); box.appendChild(sp); box.append(' '); });
+}
+// ---------- match pipebook with the measured data (uses only the datalog values, never added signals) ----------
+const PM = { on: false, rows: [], extra: [], zones: [], sel: -1, sum: '', meth: 2 };
+const medArr = a => { if (!a.length) return NaN; const t = Float64Array.from(a).sort(); const m = t.length >> 1; return t.length & 1 ? t[m] : (t[m - 1] + t[m]) / 2; };
+const madArr = a => { const m = medArr(a); return medArr(a.map(v => Math.abs(v - m))); };
+const robThr = (a, k, floor) => { a = a.filter(v => v === v); return a.length < 8 ? NaN : Math.max(floor, medArr(a) + k * 1.4826 * madArr(a)); }; // usual level of plain pipes: median + k robust spreads
+function binRange(a, b) { return [Math.max(0, Math.ceil((a - G.x0) / G.step)), Math.min(G.nb - 1, Math.floor((b - G.x0) / G.step))]; }
+function chMed(c, a, b) { const [i0, i1] = binRange(a, b); if (i1 - i0 < 4) return NaN; const st = Math.max(1, Math.floor((i1 - i0 + 1) / 300)), o = []; for (let i = i0; i <= i1; i += st) { const v = G.y[c * G.nb + i]; if (v === v) o.push(v); } return o.length >= 4 ? medArr(o) : NaN; }
+function imuDir(a, b) { if (!G.imu) return null; const [i0, i1] = binRange(a, b), P = [], st = Math.max(1, Math.floor((i1 - i0 + 1) / 300)); let ss = 0, cc = 0; for (let i = i0; i <= i1; i += st) { const p = G.imu.p[i]; if (p === p) { P.push(p); ss += G.imu.s[i]; cc += G.imu.c[i]; } } return P.length >= 5 ? { p: medArr(P), y: Math.atan2(ss, cc) * 180 / Math.PI } : null; }
+const turnDeg = (u, v) => { if (!u || !v) return NaN; const dp = v.p - u.p, dy = ((v.y - u.y + 540) % 360) - 180; return Math.sqrt(dp * dp + Math.pow(dy * Math.cos(u.p * Math.PI / 180), 2)); };
+const actAt = (x, r) => { if (!G.act || !G.live) return 0; const [i0, i1] = binRange(x - r, x + r); let m = 0; for (let i = i0; i <= i1; i++) if (G.act[i] > m) m = G.act[i]; return m / G.live; };
+const actMax = (a, b) => { const o = { v: 0, x: NaN }; if (!G.act || !G.live) return o; const [i0, i1] = binRange(a, b); for (let i = i0; i <= i1; i++) if (G.act[i] / G.live > o.v) { o.v = G.act[i] / G.live; o.x = G.x0 + i * G.step; } return o; };
+const movedAt = (x, r) => { if (!G.mv) return true; const [i0, i1] = binRange(x - r, x + r); let s = 0; for (let i = i0; i <= i1; i++) s += G.mv[i]; return s >= 150; }; // did the tool move here (at least 0.1 s of motion)?
+// --- weld spikes: the worker lists peaks of the weld kick strength; here they are filtered by strength and merged (two peaks within 3 m are one weld) ---
+function spikeSet() {
+  if (!G || !G.spk || !G.spk.n) return null; const lv = +$('mLev').value || 4.5;
+  if (G.spkC && G.spkC.lv === lv) return G.spkC;
+  const s = G.spk, X = [], R = [];
+  for (let i = 0; i < s.n; i++) { const r = s.z[i] / s.bg[i]; if (r < lv) continue; if (X.length && s.x[i] - X[X.length - 1] < 3000) { if (r > R[R.length - 1]) { X[X.length - 1] = s.x[i]; R[R.length - 1] = r; } } else { X.push(s.x[i]); R.push(r); } }
+  return G.spkC = { lv, n: X.length, x: Float64Array.from(X), r: Float32Array.from(R) };
+}
+function weakNear(x, r) { const s = G.spk; if (!s || !s.n) return null; let best = null; for (let i = lowerB(s.x, x - r); i < s.n && s.x[i] <= x + r; i++) { const q = s.z[i] / s.bg[i]; if (!best || q > best.r) best = { x: s.x[i], r: q }; } return best; } // strongest weld-spike candidate (any strength) within r of x
+// --- fitting the pipebook welds over the spikes of one stretch (pure functions, positions in mm) ---
+const lowerB = (F, x) => { let a = 0, b = F.length; while (a < b) { const m = (a + b) >> 1; if (F[m] < x) a = m + 1; else b = m; } return a; };
+function freeNear(F, i0, i1, x, tol, used) {
+  const a = lowerB(F, x); let best = -1, bd = tol;
+  for (let j = Math.min(a, i1 + 1) - 1; j >= i0 && x - F[j] <= tol; j--) if (!used.has(j) && x - F[j] <= bd) { bd = x - F[j]; best = j; }
+  for (let j = Math.max(a, i0); j <= i1 && F[j] - x <= tol; j++) if (!used.has(j) && F[j] - x < bd) { bd = F[j] - x; best = j; }
+  return best;
+}
+// follow the pipebook welds (U = their distances along the pipeline) outwards from one anchor, spike a = pipebook weld ka, through the spikes F[i0..i1]. The scale (odometer length per pipeline length) follows the last matched welds, and the search window grows with the distance since the last match, because the odometer reads long or short by a few percent
+function trackZone(F, i0, i1, U, a, ka, s0, tol) {
+  const used = new Set([a]), pos = new Map([[ka, { x: F[a], j: a, d: 0 }]]); let res = 0, nm = 1;
+  for (const dir of [1, -1]) {
+    let ck = ka, cx = F[a], sc = s0;
+    for (let k = ka + dir; k >= 0 && k < U.length; k += dir) {
+      const dist = sc * (U[k] - U[ck]), pred = cx + dist, tk = Math.min(tol + 0.1 * Math.abs(dist), 4500);
+      if (dir > 0 ? pred - tk > F[i1] : pred + tk < F[i0]) break;
+      const j = freeNear(F, i0, i1, pred, tk, used);
+      if (j >= 0) { used.add(j); const r = (F[j] - cx) / (U[k] - U[ck]); sc = Math.min(1.25 * s0, Math.max(0.8 * s0, 0.6 * sc + 0.4 * r)); res += Math.abs(F[j] - pred); nm++; pos.set(k, { x: F[j], j, d: F[j] - pred }); ck = k; cx = F[j]; }
+      else if (dir > 0 ? pred > F[i1] + tol : pred < F[i0] - tol) break;
+      else pos.set(k, { x: pred, j: -1, d: NaN });
+    }
+  }
+  return { pos, matched: nm, exp: pos.size, res };
+}
+// lay the pipebook over one stretch: each of the first three spikes is tried as the anchor, against the pipebook weld the line-up gives (kc) moved by q pipes (|q| <= Q; Q = Infinity: anywhere in the pipebook); shifts up to 3 pipes are also scored, only to show how special the best one is
+function fitZone(F, i0, i1, U, kc, Q, tol, s0) {
+  const all = !isFinite(Q), SH = all ? 0 : Math.max(Q, 3), byQ = new Map(); let best = null;
+  for (let a = i0; a <= Math.min(i1, i0 + 2); a++) {
+    const k0 = all ? 0 : kc(a);
+    for (let q = all ? 0 : -SH, qe = all ? U.length - 1 : SH; q <= qe; q++) {
+      const ka = k0 + q; if (ka < 0 || ka >= U.length) continue;
+      const t = trackZone(F, i0, i1, U, a, ka, s0, tol), sc = t.matched - t.res / (tol * 4 * Math.max(1, t.matched)), key = all ? ka - (a - i0) : q;
+      const cur = byQ.get(key); if (cur == null || sc > cur) byQ.set(key, sc);
+      if ((all || Math.abs(q) <= Q) && (!best || sc > best.sc)) { best = t; best.sc = sc; best.a = a; best.ka = ka; best.key = key; best.q = all ? NaN : q; }
+    }
+  }
+  if (best) best.byQ = byQ; return best;
+}
+// the same fit with the pipe lengths put in random order: what a pipebook with the right average length but the wrong order matches
+function nullFit(F, i0, i1, U, kc, Q, tol, s0, R, span) {
+  const n = U.length, all = !isFinite(Q), k0 = all ? 0 : Math.max(0, Math.min(n - 1, kc(i0)));
+  const lo = all ? 0 : Math.max(0, k0 - Q - 8), hi = all ? n - 1 : Math.min(n - 1, k0 + Q + span + 8), L = []; for (let k = lo; k < hi; k++) L.push(U[k + 1] - U[k]);
+  let sd = 20240611 + i0; const rnd = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; }, out = [];
+  for (let r = 0; r < R; r++) {
+    const P = L.slice(); for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = P[i]; P[i] = P[j]; P[j] = t; }
+    const W = Float64Array.from(U); for (let k = lo; k < hi; k++) W[k + 1] = W[k] + P[k - lo];
+    const f = fitZone(F, i0, i1, W, kc, Q, tol, s0); if (f) out.push(f.matched / f.exp);
+  }
+  return out;
+}
+function stretches(F) { const z = []; let s = 0; for (let i = 1; i <= F.length; i++) if (i === F.length || F[i] - F[i - 1] > 40000) { if (i - s >= 4) z.push([s, i - 1]); s = i; } return z; } // a stretch = spikes with no gap over 40 m
+// --- bends and other features: sensor shift around the pipe and direction change (PITCH/YAW) across it, judged against plain pipes in the same stretches ---
+function featRows(spans, rows) {
+  const J = PB.j, live = [], sc = [];
+  for (let c = 0; c < NC; c++) { const sy = sample(G.y.subarray(c * G.nb, (c + 1) * G.nb), 40000), spr = pct(sy, 0.98) - pct(sy, 0.02); sc.push(Math.max(4, spr)); live.push(pct(sy, 0.995) - pct(sy, 0.005) > 50); }
+  const P = [];
+  spans.sort((p, q) => p.a - q.a).forEach(s => { const j = J[s.k]; if (!j || !(s.b - s.a >= 500)) return; const trim = Math.min(600, (s.b - s.a) / 3), v = new Float64Array(NC); for (let c = 0; c < NC; c++) v[c] = live[c] ? chMed(c, s.a + trim, s.b - trim) : NaN; P.push({ k: s.k, j, a: s.a, b: s.b, v }); });
+  P.forEach((p, i) => {
+    const nb = [P[i - 1], P[i + 1]].filter(q => q && Math.abs(q.k - p.k) === 1), dF = [];
+    for (let f = 0; f < 12; f++) { let t = 0, n = 0; for (let h = 0; h < 4; h++) { const c = f * 4 + h; if (!(p.v[c] === p.v[c])) continue; let rs = 0, rn = 0; for (const q of nb) if (q.v[c] === q.v[c]) { rs += q.v[c]; rn++; } if (!rn) continue; t += (p.v[c] - rs / rn) / sc[c]; n++; } dF.push(n ? t / n : NaN); }
+    let re = 0, im = 0, ss = 0, n = 0; dF.forEach((d, f) => { if (!(d === d)) return; const th = 2 * Math.PI * f / 12; re += d * Math.cos(th); im += d * Math.sin(th); ss += d * d; n++; });
+    p.h1 = n >= 6 ? 2 * Math.hypot(re, im) / n : NaN; p.hr = n >= 6 ? Math.sqrt(ss / n) : NaN;
+    const W = Math.max(4000, Math.min(12000, p.b - p.a)); p.t = turnDeg(imuDir(p.a - W, p.a - 300), imuDir(p.b + 300, p.b + W));
+    p.plain = !p.j.bt && nb.length === 2 && nb.every(q => !q.j.bt) && p.b - p.a > 3000;
+  });
+  const NUL = P.filter(p => p.plain), tH1 = robThr(NUL.map(p => p.h1), 3, 0), tHr = robThr(NUL.map(p => p.hr), 3, 0), tT = robThr(NUL.map(p => p.t), 3, 2);
+  const mH1 = medArr(NUL.map(p => p.h1).filter(v => v === v)), mHr = medArr(NUL.map(p => p.hr).filter(v => v === v)), lab = p => 'pipe ' + (p.j.pipe || p.j.no) + ' (' + (p.j.len > 0 ? p.j.len.toFixed(2) + ' m' : 'length ?') + ')';
+  P.forEach(p => {
+    if (!p.j.bt) { if (tT === tT && p.t === p.t && p.t > tT && p.plain) rows.push({ kind: 'xturn', lab: 'Direction change in the data, no bend in pipebook: ' + lab(p), ch: p.j.ch, a: p.a, b: p.b, xp: (p.a + p.b) / 2, t: p.t, st: 'extra', why: 'direction change ' + p.t.toFixed(1) + '\u00b0, usual on plain pipes up to ' + tT.toFixed(1) + '\u00b0' }); return; }
+    const bend = /bend/i.test(p.j.bt), deg = degNum(p.j.ang), hv = bend ? p.h1 : p.hr, th = bend ? tH1 : tHr, mm = bend ? mH1 : mHr;
+    const im = !(p.t === p.t) || !(tT === tT) || (deg > 0 && tT >= 0.8 * deg) ? '?' : p.t > tT ? '+' : '-', se = hv === hv && th === th ? (hv > th ? '+' : '-') : '?';
+    const r = { kind: bend ? 'bend' : 'feat', lab: (bend ? 'Bend' : p.j.bt) + (p.j.ang ? ' ' + p.j.ang : '') + ', ' + lab(p), ch: p.j.ch, a: p.a, b: p.b, xp: (p.a + p.b) / 2, deg, hv, hx: mm > 0 ? hv / mm : NaN, t: p.t };
+    if (bend) r.st = im === '+' ? (se === '-' ? 'weak' : 'ok') : se === '+' ? 'weak' : im === '-' || se === '-' ? 'miss' : 'na'; else r.st = se === '+' ? 'ok' : se === '-' ? 'miss' : 'na';
+    if (r.st === 'miss' && !movedAt(r.xp, (p.b - p.a) / 2)) r.st = 'na';
+    r.why = (hv === hv ? 'sensor shift ' + (r.hx === r.hx ? r.hx.toFixed(1) + 'x a plain pipe' : hv.toFixed(2)) + (se === '+' ? ' (above the usual)' : ' (usual level)') : 'no sensor data') + (bend ? '; direction change ' + (p.t === p.t ? p.t.toFixed(1) + '\u00b0' + (deg > 0 ? ' (pipebook ' + deg.toFixed(1) + '\u00b0)' : '') + (tT === tT ? (im === '+' ? ', above the usual ' + tT.toFixed(1) + '\u00b0' : im === '?' ? ', the usual noise ' + tT.toFixed(1) + '\u00b0 is too close to judge' : ', not above the usual ' + tT.toFixed(1) + '\u00b0') : '') : 'no PITCH/YAW') : '');
+    rows.push(r);
+  });
+  return { nNull: NUL.length, tH1, tT };
+}
+function noMatch(quiet, msg) { PM.on = false; PM.rows = []; PM.extra = []; PM.zones = []; if (!quiet) { S.msg = msg; draw(); } mRender(); }
+const cntSt = (L, s) => L.filter(r => r.st === s).length;
+function bendText(rows, fe) {
+  const B = rows.filter(r => r.kind === 'bend'), O = rows.filter(r => r.kind === 'feat'), X = rows.filter(r => r.kind === 'xturn');
+  return (B.length ? 'Bends: ' + cntSt(B, 'ok') + ' of ' + B.length + ' seen' + (cntSt(B, 'weak') ? ', ' + cntSt(B, 'weak') + ' in one of the two checks only' : '') + ', ' + cntSt(B, 'miss') + ' not seen' + (cntSt(B, 'na') ? ', ' + cntSt(B, 'na') + ' could not be judged (' + (G.imu ? 'noise too high or no motion there' : 'no PITCH/YAW') + ')' : '') + '. ' : 'No pipebook bends in the checked stretches. ') +
+    (O.length ? 'Other features: ' + cntSt(O, 'ok') + ' of ' + O.length + ' show a sensor shift. ' : '') + (X.length ? X.length + ' pipe' + (X.length === 1 ? '' : 's') + ' turn more than plain pipes do although the pipebook has no bend at ' + (X.length === 1 ? 'that pipe' : 'those pipes') + ' as lined up. ' : '') + (fe.tT === fe.tT ? 'Plain pipes turn up to ' + fe.tT.toFixed(1) + '\u00b0 here (' + fe.nNull + ' compared). ' : 'Too few plain pipes to judge the direction change. ') + (G.imu ? '' : 'These logs have no PITCH/YAW columns, so bends are judged from the sensor lines only. ');
+}
+const addedNote = () => S.fw.length || (S.fb || []).length || S.fx.length ? ' Note: the chart still shows added signals that are not measured; untick add weld fluctuation and add bend signal in the Pipebook row to see only the real lines.' : '';
+// --- method 1 (first version): every pipebook weld is looked up in the welds the viewer found, at the position the line-up gives ---
+function runMatch1(quiet) {
+  if (!G || !PB.j.length || !PB.anch.length) return noMatch(quiet, 'Load your pipebook and line it up first (Place welds by, or Line up), then click Match with data.');
+  const t0 = performance.now(), tol = Math.max(0.05, +$('mTol').value || 1) * 1000, follow = $('mDrift').checked, lo = fullA(), hi = fullB();
+  const F = (G.wAll || []).slice().sort((p, q) => p - q), used = new Uint8Array(F.length), J = PB.j;
+  const nearest = x => { let a = 0, b = F.length; while (a < b) { const m = (a + b) >> 1; if (F[m] < x) a = m + 1; else b = m; } let best = -1, bd = tol; for (let k = a - 1; k >= 0 && x - F[k] <= tol; k--) if (!used[k] && x - F[k] <= bd) { bd = x - F[k]; best = k; } for (let k = a; k < F.length && F[k] - x <= tol; k++) if (!used[k] && F[k] - x < bd) { bd = F[k] - x; best = k; } return best; };
+  const pts = J.map((j, k) => ({ ch: j.ch, lab: (k ? 'pipe ' + (J[k - 1].pipe || J[k - 1].no) + ' / ' : 'start / ') + 'pipe ' + (j.pipe || j.no) }));
+  const last = J[J.length - 1]; if (last.len > 0) pts.push({ ch: last.ch + last.len / 1000, lab: 'pipe ' + (last.pipe || last.no) + ' / end' });
+  const rows = [], offs = []; let off = 0;
+  for (const p of pts) {
+    const x = chToX(p.ch); if (!(x >= lo && x <= hi)) continue;
+    const xp = x + (follow ? off : 0), k = nearest(xp), r = { kind: 'weld', lab: 'Weld ' + p.lab, ch: p.ch, x, xp };
+    if (k >= 0) { used[k] = 1; r.fx = F[k]; r.d = F[k] - x; r.ev = actAt(F[k], 300); r.st = 'ok'; offs.push(r.d); if (follow) off = medArr(offs.slice(-9)); }
+    else { const m = actMax(xp - tol, xp + tol); r.ev = m.v; if (m.v >= 0.3) { r.st = 'weak'; r.fx = m.x; r.d = m.x - x; } else r.st = movedAt(xp, tol) ? 'miss' : 'na'; }
+    rows.push(r);
+  }
+  const okW = rows.filter(r => r.st === 'ok');
+  const offAt = x => { if (!follow || !okW.length) return 0; let a = 0, b = okW.length - 1; if (x <= okW[0].x) return okW[0].d; if (x >= okW[b].x) return okW[b].d; while (b - a > 1) { const m = (a + b) >> 1; if (okW[m].x <= x) a = m; else b = m; } const P = okW[a], Q = okW[b]; return P.d + (Q.d - P.d) * (x - P.x) / (Q.x - P.x); };
+  const spans = []; J.forEach((j, k) => { if (!(j.len > 0)) return; let a = chToX(j.ch), b = chToX(j.ch + j.len / 1000); a += offAt(a); b += offAt(b); if (a < lo || b > hi) return; spans.push({ k, a, b }); });
+  const fe = featRows(spans, rows);
+  const exp = rows.filter(r => r.kind === 'weld').map(r => r.xp).sort((p, q) => p - q), extra = [];
+  F.forEach((x, k) => { if (used[k] || x < lo || x > hi) return; let a = 0, b = exp.length; while (a < b) { const m = (a + b) >> 1; if (exp[m] < x) a = m + 1; else b = m; } const d = Math.min(a < exp.length ? exp[a] - x : Infinity, a > 0 ? x - exp[a - 1] : Infinity); if (d > tol) extra.push({ kind: 'extra', lab: 'Weld found in data, not in pipebook', fx: x, xp: x, ev: actAt(x, 300), st: 'extra', ch: xToCh(x) }); });
+  rows.push(...extra); rows.sort((p, q) => p.xp - q.xp);
+  PM.rows = rows; PM.extra = extra; PM.zones = []; PM.on = true; PM.sel = -1; PM.meth = 1;
+  const W = rows.filter(r => r.kind === 'weld'), md = medArr(okW.map(r => r.d));
+  PM.sum = 'First version, welds as the viewer found them. Welds: ' + cntSt(W, 'ok') + ' of ' + W.length + ' pipebook welds have a weld in the data within ' + (tol / 1000) + ' m' + (cntSt(W, 'weak') ? ', ' + cntSt(W, 'weak') + ' only a weak jump' : '') + ', ' + cntSt(W, 'miss') + ' not seen' + (cntSt(W, 'na') ? ', ' + cntSt(W, 'na') + ' where the tool was not moving' : '') + (okW.length ? ' (median offset ' + (md >= 0 ? '+' : '') + (md / 1000).toFixed(2) + ' m' + (follow ? ', drift followed' : '') + ')' : '') + '. ' + extra.length + ' weld' + (extra.length === 1 ? '' : 's') + ' found in the data are not in the pipebook. ' + bendText(rows, fe) + 'Only measured data is used; added weld, bend and wave signals are ignored.' + addedNote() + ' (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)';
+  if (!quiet) S.msg = 'Pipebook matched with the data (first version). ' + cntSt(W, 'ok') + ' of ' + W.length + ' welds matched. See the table under the controls.';
+  mRender(); if (!quiet) draw();
+}
+// --- method 2: weld spikes, stretch by stretch fit of the pipebook, honest check against shuffled pipe lengths ---
+function runMatch2(quiet) {
+  if (!G || !PB.j.length) return noMatch(quiet, 'Load your pipebook first, then click Match with data.');
+  const sp = spikeSet(); if (!sp || !sp.n) return noMatch(quiet, G.spk && G.spk.n ? 'No weld spike is as strong as the chosen level. Choose a more sensitive level and match again.' : 'The logs show no weld spikes: the tool was not moving, or these logs have no motion. Match uses only logs where the tool moved.');
+  const t0 = performance.now(), tol = Math.max(0.05, +$('mTol').value || 1.5) * 1000, J = PB.j, n = J.length, F = sp.x, lastJ = J[n - 1];
+  const U = new Float64Array(n + 1); for (let k = 0; k < n; k++) U[k] = J[k].ch * 1e6; U[n] = (lastJ.ch + (lastJ.len > 0 ? lastJ.len / 1000 : 0.012)) * 1e6;
+  const prior = PB.anch.length > 0, XP = prior ? Float64Array.from(J.map(j => chToX(j.ch))) : null, Qs = +$('mQ').value, all = !prior || Qs < 0, Q = all ? Infinity : Qs;
+  const kc = i => { if (!prior) return 0; const a = lowerB(XP, F[i]); return a <= 0 ? 0 : a >= n ? n - 1 : F[i] - XP[a - 1] <= XP[a] - F[i] ? a - 1 : a; };
+  const wlab = k => k < n ? (k ? 'pipe ' + (J[k - 1].pipe || J[k - 1].no) + ' / ' : 'start / ') + 'pipe ' + (J[k].pipe || J[k].no) : 'pipe ' + (lastJ.pipe || lastJ.no) + ' / end';
+  const Lmed = medArr(J.map(j => j.len).filter(v => v > 5)) || 12, rows = [], zones = [], spans = [];
+  stretches(F).forEach(([i0, i1], zi) => {
+    const gaps = []; for (let i = i0 + 1; i <= i1; i++) gaps.push((F[i] - F[i - 1]) / 1000);
+    const m1 = medArr(gaps), s00 = medArr(gaps.filter(d => d >= 0.7 * m1 && d <= 1.4 * m1)) / Lmed, s0 = Math.max(0.7, Math.min(1.35, s00)), fit = fitZone(F, i0, i1, U, kc, Q, tol, s0); if (!fit) return;
+    const nul = nullFit(F, i0, i1, U, kc, Q, tol, s0, all ? 6 : 15, i1 - i0 + 1), ks = [...fit.pos.keys()].sort((p, q) => p - q), usedS = new Set(), z = { n: zi + 1, a: F[i0], b: F[i1], ns: i1 - i0 + 1, ok: 0, weak: 0, miss: 0, na: 0, extra: 0 };
+    const okK = [];
+    for (const k of ks) {
+      const p = fit.pos.get(k), r = { kind: 'weld', zone: z.n, lab: 'Weld ' + wlab(k), ch: U[k] / 1e6, xp: p.j >= 0 ? p.x - p.d : p.x };
+      if (p.j >= 0) { r.st = 'ok'; r.fx = p.x; r.d = p.d; r.sr = sp.r[p.j]; r.evt = 'weld spike ' + r.sr.toFixed(1) + 'x the usual level'; usedS.add(p.j); z.ok++; okK.push({ x: p.x, ch: U[k] / 1e6 }); }
+      else { const w = weakNear(p.x, tol * 1.5); if (w && w.r >= 2.5) { r.st = 'weak'; r.fx = w.x; r.d = w.x - p.x; r.sr = w.r; r.evt = 'only a weak spike, ' + w.r.toFixed(1) + 'x the usual level'; z.weak++; } else if (movedAt(p.x, tol)) { r.st = 'miss'; r.evt = 'no weld spike within ' + (tol / 1000) + ' m'; z.miss++; } else { r.st = 'na'; r.evt = 'the tool did not move at this odometer position'; z.na++; } }
+      rows.push(r);
+    }
+    for (let i = i0; i <= i1; i++) if (!usedS.has(i)) { rows.push({ kind: 'extra', zone: z.n, lab: 'Weld found in data, not in pipebook', fx: F[i], xp: F[i], sr: sp.r[i], evt: 'weld spike ' + sp.r[i].toFixed(1) + 'x the usual level', st: 'extra', ch: NaN }); z.extra++; }
+    for (const k of ks) { const p = fit.pos.get(k), q = fit.pos.get(k + 1); if (q) spans.push({ k, a: p.x, b: q.x }); }
+    const ratios = []; for (const k of ks) { const p = fit.pos.get(k), q = fit.pos.get(k + 1); if (q && p.j >= 0 && q.j >= 0) ratios.push((q.x - p.x) / (U[k + 1] - U[k])); }
+    const others = [...fit.byQ.entries()].filter(e => e[0] !== fit.key).map(e => e[1]);
+    Object.assign(z, { k1: wlab(ks[0]), k2: wlab(ks[ks.length - 1]), exp: fit.exp, matched: fit.matched, scale: medArr(ratios), shuf: nul.length ? medArr(nul) : NaN, second: others.length ? Math.max(...others) : NaN, q: fit.q, log1: logAt(F[i0]).short || logAt(F[i0]).name, log2: logAt(F[i1]).short || logAt(F[i1]).name });
+    z.odd = s00 < 0.75 || s00 > 1.3; z.s00 = s00; z.anc = okK.length >= 2 ? okK : []; zones.push(z);
+  });
+  if (!zones.length) return noMatch(quiet, 'Found ' + sp.n + ' weld spikes but no stretch of at least 4 welds in a row (no gap over 40 m). Choose a more sensitive level.');
+  const fe = featRows(spans, rows); rows.sort((p, q) => p.xp - q.xp);
+  PM.rows = rows; PM.extra = rows.filter(r => r.kind === 'extra'); PM.zones = zones; PM.on = true; PM.sel = -1; PM.meth = 2;
+  const sum = k => zones.reduce((s, z) => s + z[k], 0), ok = sum('ok'), weak = sum('weak'), miss = sum('miss'), na = sum('na'), ex = sum('extra'), expN = ok + weak + miss, shuf = medArr(zones.map(z => z.shuf).filter(v => v === v)), real = expN ? ok / expN : NaN;
+  const sc = medArr(zones.filter(z => !z.odd).map(z => z.scale).filter(v => v === v)), lone = sp.n - zones.reduce((s, z) => s + z.ns, 0), tie = zones.filter(z => z.second === z.second && z.second >= z.matched - 1).length;
+  PM.sum = 'Welds: ' + ok + ' of the ' + expN + ' pipebook welds in these stretches (' + Math.round(100 * real) + '%) have a weld spike within ' + (tol / 1000) + ' m' + (weak ? ', ' + weak + ' only a weak spike' : '') + ', ' + miss + ' not seen' + (na ? ', ' + na + ' fall where the tool did not move' : '') + '; ' + ex + ' spike' + (ex === 1 ? ' has' : 's have') + ' no pipebook weld.\n' +
+    'Data: ' + sp.n + ' weld spikes (at least ' + sp.lv + 'x the usual level) in ' + zones.length + ' stretch' + (zones.length === 1 ? '' : 'es') + ' where the tool moved' + (lone > 0 ? ' (' + lone + ' more are alone and not used)' : '') + '. ' + (sc === sc ? 'Inside a stretch the odometer reads ' + sc.toFixed(3) + ' of the pipebook length. ' : '') + 'The pipebook was fitted to each stretch on its own (' + (all ? 'anywhere in the pipebook' : Q ? 'moved by up to ' + Q + ' pipes from your line-up' : 'at your line-up, only scale and phase fitted') + ').\n' +
+    'Check: with the same pipe lengths in random order the fit still matches ' + Math.round(100 * shuf) + '% (' + (real - shuf >= 0.15 ? 'clearly worse, so the data do support the pipebook order of pipe lengths' : 'about the same, so the data confirm the weld spacing but cannot confirm which pipe is which') + ')' + (tie ? '; in ' + tie + ' of ' + zones.length + ' stretches a different pipe or position fits just as well' : '') + '.\n' +
+    bendText(rows, fe) + '\nOnly measured data is used; added weld, bend and wave signals are ignored.' + addedNote() + ' (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)';
+  if (!quiet) S.msg = 'Pipebook matched with the data: ' + zones.length + ' stretch' + (zones.length === 1 ? '' : 'es') + ', ' + ok + ' of ' + expN + ' pipebook welds have a weld spike. See the tables under the controls.';
+  mRender(); if (!quiet) draw();
+}
+function runMatch(quiet) { if ($('mMeth').value === '1') runMatch1(quiet); else runMatch2(quiet); }
+const fmtM = x => x == null || !(x === x) ? '' : (x / 1000).toFixed(2);
+const ST = { ok: 'Match', weak: 'Weak / partial', miss: 'Not seen', extra: 'Not in pipebook', na: 'Cannot judge' };
+function mRows() { const f = $('mFilt').value; return PM.rows.filter(r => f === 'all' || (f === 'bad' && r.st !== 'ok') || (f === 'weld' && r.kind === 'weld') || (f === 'bend' && (r.kind === 'bend' || r.kind === 'feat')) || (f === 'extra' && (r.kind === 'extra' || r.kind === 'xturn'))); }
+function mViz() {
+  const v = $('mViz'); v.textContent = ''; if (!PM.on) return;
+  const M = PM.rows.map((r, i) => [r, i]).filter(q => q[0].kind === 'weld' && q[0].st === 'ok' && q[0].fx === q[0].fx);
+  if (!M.length) { v.textContent = 'No matched welds to draw.'; return; }
+  const NS = 'http://www.w3.org/2000/svg', W = 1000, H = 190, L = 40, R = 15, T = 18, B = 34, xs = M.map(q => q[0].fx / 1000), x0 = Math.min(...xs), x1 = Math.max(...xs), mx = Math.max(...M.map(q => q[0].sr || 5));
+  const X = m => L + (W - L - R) * (m - x0) / Math.max(1, x1 - x0), el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'Matched welds only (' + M.length + '): each green bar is a pipebook weld that has a real weld spike in the data. Bar height = how strong the spike is. Nothing else is drawn. Click a bar to go there on the chart.'; v.appendChild(cap);
+  const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H }); svg.appendChild(el('line', { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: '#888' }));
+  const st = [10, 20, 50, 100, 200, 500, 1000].find(k => (x1 - x0) / k <= 9) || 1000;
+  for (let t = Math.ceil(x0 / st) * st; t <= x1; t += st) { svg.appendChild(el('line', { x1: X(t), x2: X(t), y1: H - B, y2: H - B + 5, stroke: '#888' })); svg.appendChild(el('text', { x: X(t), y: H - B + 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#444' }, Math.round(t) + ' m')); }
+  M.forEach(q => { const r = q[0], h = 12 + (H - B - T - 12) * Math.min(1, (r.sr || 5) / mx), x = X(r.fx / 1000), g = el('g', { style: 'cursor:pointer' });
+    g.appendChild(el('title', {}, r.lab + ' at ' + (r.fx / 1000).toFixed(2) + ' m, spike ' + (r.sr || 0).toFixed(1) + 'x the usual level'));
+    g.appendChild(el('rect', { x: x - 2.5, y: H - B - h, width: 5, height: h, fill: '#16a34a' })); g.appendChild(el('circle', { cx: x, cy: H - B - h, r: 4, fill: '#16a34a' }));
+    g.onclick = () => mGo(q[1]); svg.appendChild(g); });
+  svg.appendChild(el('text', { x: 4, y: 12, 'font-size': 11, fill: '#444' }, 'spike strength')); v.appendChild(svg);
+}
+function mRender() {
+  $('mBox').hidden = !PM.on; $('mSave').disabled = !PM.on; $('mOff').disabled = !PM.on; $('mApply').disabled = !(PM.on && PM.meth === 2 && PM.zones.length); if (!PM.on) return;
+  $('mSum').textContent = PM.sum; mViz();
+  const zt = $('mZone'); zt.textContent = ''; $('mZW').hidden = !PM.zones.length;
+  if (PM.zones.length) {
+    const hd = zt.insertRow(); ['Stretch', 'Logs', 'From m', 'To m', 'Spikes', 'Pipebook welds', 'Matched', 'Weak spike', 'Not seen', 'Not in pipebook', 'Odometer / pipebook', 'Shuffled pipes match', 'Another place fits as well'].forEach(t => { const th = document.createElement('th'); th.textContent = t; hd.appendChild(th); });
+    PM.zones.forEach(z => { const tr = zt.insertRow(); tr.className = 'r'; tr.title = 'Click to go to this stretch on the chart'; [z.n, z.log1 === z.log2 ? z.log1 : z.log1 + ' to ' + z.log2, fmtM(z.a), fmtM(z.b), z.ns, z.exp, z.ok + ' (' + Math.round(100 * z.ok / Math.max(1, z.ok + z.weak + z.miss)) + '%)', z.weak, z.miss, z.extra, (z.scale === z.scale ? z.scale.toFixed(3) : '') + (z.odd ? ' (spikes not spaced like pipes: ' + z.s00.toFixed(2) + ')' : ''), z.shuf === z.shuf ? Math.round(100 * z.shuf) + '%' : '', z.second === z.second ? (z.second >= z.matched - 1 ? 'yes' : 'no') : ''].forEach(v => { tr.insertCell().textContent = v; }); tr.onclick = () => { S.log = -1; S.ra = fullA(); S.rb = fullB(); setView(z.a - 3000, z.b - z.a + 6000); draw(); }; });
+  }
+  const L = mRows(), tb = $('mTab'); tb.textContent = '';
+  const hd = tb.insertRow(); ['#', 'Result', 'Pipebook feature', PB.m ? 'Pipebook m' : 'Chainage km', 'Expected ' + G.odo + ' m', 'Found in data ' + G.odo + ' m', 'Offset m', 'Evidence in the data'].forEach(t => { const th = document.createElement('th'); th.textContent = t; hd.appendChild(th); });
+  const MAXR = 3000; L.slice(0, MAXR).forEach(r => {
+    const tr = tb.insertRow(); tr.className = 'r' + (PM.rows.indexOf(r) === PM.sel ? ' sel' : ''); tr.title = 'Click to go there on the chart';
+    const ev = r.evt != null ? r.evt : r.kind === 'weld' || r.kind === 'extra' ? (r.ev > 0 ? Math.round(100 * r.ev) + '% of sensors jump together' : 'no jump') : r.why;
+    const cells = [PM.rows.indexOf(r) + 1, r.lab + (r.zone ? '  [stretch ' + r.zone + ']' : ''), r.ch === r.ch && r.ch != null ? (PB.m ? (r.ch * 1000).toFixed(2) : r.ch.toFixed(5)) : '', r.kind === 'extra' ? '' : r.kind === 'weld' ? fmtM(r.xp) : fmtM(r.a) + ' to ' + fmtM(r.b), r.fx != null && r.fx === r.fx ? fmtM(r.fx) : '', r.d != null && r.d === r.d ? (r.d >= 0 ? '+' : '') + (r.d / 1000).toFixed(2) : '', ev];
+    cells.forEach(v => { tr.insertCell().textContent = v; });
+    const c = tr.insertCell(1), sp = document.createElement('span'); sp.className = 'st ' + r.st; sp.textContent = ST[r.st]; c.appendChild(sp);
+    tr.onclick = () => mGo(PM.rows.indexOf(r));
+  });
+  if (L.length > MAXR) { const tr = tb.insertRow(), c = tr.insertCell(); c.colSpan = 8; c.textContent = 'Showing the first ' + MAXR + ' of ' + L.length + ' rows; Save match report has them all.'; }
+}
+function mGo(i) { const r = PM.rows[i]; if (!r) return; PM.sel = i; const x = r.fx != null && r.fx === r.fx ? r.fx : r.xp, span = r.a != null ? Math.max(8000, (r.b - r.a) * 2.2) : 6000; if (x - span / 2 < S.ra || x + span / 2 > S.rb) { S.log = -1; S.ra = fullA(); S.rb = fullB(); } setView((r.a != null ? (r.a + r.b) / 2 : x) - span / 2, span); mRender(); draw(); }
+$('mRun').onclick = () => { $('mRun').disabled = true; $('mRun').textContent = 'Matching...'; setTimeout(() => { try { runMatch(false); } catch (e) { S.msg = 'Match failed: ' + e.message; draw(); console.error(e); } finally { $('mRun').disabled = false; $('mRun').textContent = 'Match again'; } }, 20); };
+$('mTol').onchange = $('mDrift').onchange = $('mLev').onchange = $('mQ').onchange = $('mMeth').onchange = () => { const m1 = $('mMeth').value === '1'; $('mDriftL').hidden = !m1; $('mLevL').hidden = m1; $('mQL').hidden = m1; if (PM.on) { try { runMatch(true); draw(); } catch (e) { S.msg = 'Match failed: ' + e.message; draw(); console.error(e); } } };
+$('mOnly').onchange = () => draw(); $('mFilt').onchange = mRender; $('mShow').onchange = () => draw();
+$('mApply').onclick = () => {
+  if (!PM.on || PM.meth !== 2) return;
+  const A = []; PM.zones.forEach(z => (z.anc || []).forEach(a => A.push(a))); A.sort((p, q) => p.ch - q.ch);
+  const B = []; for (const a of A) { const l = B[B.length - 1]; if (!l || (a.x > l.x + 1000 && a.ch > l.ch + 1e-6)) B.push(a); }
+  if (B.length < 2) { S.msg = 'The fit has fewer than two matched welds to line up with.'; draw(); return; }
+  PB.anch = B; PB.auto = false; pbCompute(); pbApply(); pbInfo();
+  S.msg = 'Line-up set from the fit: ' + B.length + ' points (every matched pipebook weld). Inside the stretches the pipebook welds on the chart now sit on the weld spikes. Between stretches the line-up is only interpolated.'; draw();
+};
+$('mOff').onclick = () => { PM.on = false; PM.rows = []; PM.extra = []; PM.zones = []; $('mRun').textContent = 'Match with data'; mRender(); draw(); };
+$('mSave').onclick = () => {
+  if (!PM.on) return; const q = v => '"' + String(v == null ? '' : v).replace(/"/g, "'") + '"';
+  const out = ['No,Kind,Stretch,Pipebook feature,' + (PB.m ? 'Pipebook m' : 'Chainage km') + ',Expected ' + G.odo + ' mm,Expected end ' + G.odo + ' mm,Found ' + G.odo + ' mm,Offset m,Weld spike strength (x usual),Sensors jumping %,Sensor shift (x plain pipe),Direction change deg,Pipebook angle deg,Result,Log,Evidence'];
+  PM.rows.forEach((r, i) => out.push([i + 1, r.kind, r.zone || '', q(r.lab), r.ch === r.ch && r.ch != null ? (PB.m ? (r.ch * 1000).toFixed(2) : r.ch.toFixed(5)) : '', r.kind === 'extra' ? '' : (r.a != null ? r.a : r.xp).toFixed(0), r.b != null ? r.b.toFixed(0) : '', r.fx != null && r.fx === r.fx ? r.fx.toFixed(0) : '', r.d != null && r.d === r.d ? (r.d / 1000).toFixed(3) : '', r.sr != null ? r.sr.toFixed(1) : '', r.ev != null ? Math.round(100 * r.ev) : '', r.hx === r.hx && r.hx != null ? r.hx.toFixed(2) : '', r.t === r.t && r.t != null ? r.t.toFixed(2) : '', r.deg ? r.deg.toFixed(2) : '', ST[r.st], q(logAt(r.fx != null && r.fx === r.fx ? r.fx : r.xp).name), q(r.evt != null ? r.evt : r.why || '')].join(',')));
+  if (PM.zones.length) { out.push(''); out.push('Stretch,From mm,To mm,Spikes,Pipebook welds,Matched,Weak spike,Not seen,Not in pipebook,Odometer / pipebook length,Shuffled pipe lengths match %,Best other fit (welds),First pipebook weld,Last pipebook weld'); PM.zones.forEach(z => out.push([z.n, z.a.toFixed(0), z.b.toFixed(0), z.ns, z.exp, z.ok, z.weak, z.miss, z.extra, z.scale === z.scale ? z.scale.toFixed(4) : '', z.shuf === z.shuf ? Math.round(100 * z.shuf) : '', z.second === z.second ? z.second.toFixed(1) : '', q(z.k1), q(z.k2)].join(','))); }
+  const url = URL.createObjectURL(new Blob([out.join('\r\n') + '\r\n'], { type: 'text/csv' })), el = document.createElement('a');
+  el.href = url; el.download = 'pipebook_match_' + G.odo + '.csv'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+function drawMatch(a, b, sx) {
+  if (!PM.on || !$('mShow').checked) return; const ph = fr.ph; (PM.zones || []).forEach(z => { if (z.b < a || z.a > b) return; const X1 = sx(Math.max(a, z.a)), X2 = sx(Math.min(b, z.b)); g.fillStyle = 'rgba(99,102,241,.45)'; g.fillRect(X1, MT, Math.max(2, X2 - X1), 3); });
+  const C = { ok: '#16a34a', weak: '#d97706', miss: '#dc2626', extra: '#6b7280', na: '#9ca3af' }, T = { ok: '\u2713', weak: '~', miss: '\u2717', extra: '?', na: '-' };
+  let lastT = -1e9; g.font = 'bold 12px Segoe UI,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  PM.rows.forEach((r, i) => {
+    if ($('mOnly').checked && !(r.kind === 'weld' && r.st === 'ok')) return;
+    const col = C[r.st], sel = i === PM.sel;
+    if (r.kind === 'bend' || r.kind === 'feat' || r.kind === 'xturn') { if (r.b < a || r.a > b) return; const X1 = sx(Math.max(a, r.a)), X2 = sx(Math.min(b, r.b)); g.strokeStyle = col; g.lineWidth = sel ? 3 : 2; g.strokeRect(X1 + 1, MT + 20, Math.max(2, X2 - X1 - 2), ph - 40); g.lineWidth = 1; g.fillStyle = col; g.textAlign = 'left'; if (X2 - X1 > 30 || sel) g.fillText((r.kind === 'bend' ? 'BEND ' : r.kind === 'xturn' ? 'TURN ' : '') + ST[r.st].toUpperCase() + (r.t === r.t && r.t != null ? ', turn ' + r.t.toFixed(1) + '\u00b0' : ''), X1 + 4, MT + 23); g.textAlign = 'center'; return; }
+    const x = r.kind === 'extra' ? r.fx : r.xp; if (x < a || x > b) return; const X = sx(x);
+    if (r.fx != null && r.fx === r.fx && r.kind === 'weld') { const F = sx(r.fx); g.strokeStyle = col; g.beginPath(); g.moveTo(X, MT + 16); g.lineTo(F, MT + 16); g.stroke(); }
+    g.fillStyle = col; g.beginPath(); g.arc(X, MT + 8, sel ? 7 : 6, 0, 2 * Math.PI); g.fill();
+    if (X - lastT > 12 || sel) { g.fillStyle = '#fff'; g.fillText(T[r.st], X, MT + 2); lastT = X; }
+  });
 }
 // ---------- added weld signals (display only, never saved to the data) ----------
 let yseed = 1;
@@ -831,6 +1164,7 @@ function draw() {
   let lastW = -1e9;
   if (S.welds) G.welds.forEach((x, k) => { if (x < a || x > b) return; const X = Math.round(sx(x)) + .5; const mn = G.man.has(x), pb = PB.byX.has(x); g.strokeStyle = k === S.weldIdx ? '#dc2626' : mn ? '#7c3aed' : pb ? '#1d4ed8' : '#c2410c'; g.lineWidth = k === S.weldIdx ? 1.6 : 1; g.setLineDash(mn ? [2, 3] : pb ? [7, 3] : [5, 4]); g.beginPath(); g.moveTo(X, MT - 4); g.lineTo(X, MT + ph); g.stroke(); g.setLineDash([]); g.lineWidth = 1; if (X - lastW > 26 || k === S.weldIdx) { g.fillStyle = g.strokeStyle; g.font = 'bold 11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('W' + (k + 1) + (mn ? '+' : ''), X, MT - 3); lastW = X; } });
   if ($('pbBend').checked) { let lastB = -1e9; PB.bends.forEach(z => { if (z.b < a || z.a > b) return; const X1 = sx(Math.max(a, z.a)), X2 = sx(Math.min(b, z.b)); g.fillStyle = 'rgba(22,163,74,.13)'; g.fillRect(X1, MT, Math.max(2, X2 - X1), ph); if (X1 - lastB > 70) { g.fillStyle = '#15803d'; g.font = 'bold 11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(z.t + ($('pbBSig').checked && z.deg > 0 ? ' (added signal, not measured)' : ''), X1 + 2, MT + ph - 3); lastB = X1; } }); }
+  drawMatch(a, b, sx);
   S.zones.forEach(z => { if (z.b < a || z.a > b) return; const X1 = sx(Math.max(a, z.a)), X2 = sx(Math.min(b, z.b)); g.fillStyle = 'rgba(59,74,140,.08)'; g.fillRect(X1, MT, Math.max(1, X2 - X1), ph); g.fillStyle = '#3b4a8c'; g.font = '11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; if (X2 - X1 > 40) g.fillText(LEV[z.f][0] + (z.ch ? ' (' + z.ch.length + ' sensors)' : ''), X1 + 4, MT + ph - 3); });
   S.fx.forEach(z => { if (z.b < a || z.a > b) return; const X1 = sx(Math.max(a, z.a)), X2 = sx(Math.min(b, z.b)); g.fillStyle = 'rgba(217,119,6,.10)'; g.fillRect(X1, MT, Math.max(1, X2 - X1), ph); g.strokeStyle = 'rgba(217,119,6,.6)'; g.setLineDash([3, 3]); g.strokeRect(X1 + .5, MT + .5, Math.max(1, X2 - X1 - 1), ph - 1); g.setLineDash([]); g.fillStyle = '#b45309'; g.font = 'bold 11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; if (X2 - X1 > 60) g.fillText('ADDED WAVES (not measured)', X1 + 4, MT + 3); });
   let lastY = -1e9; S.fw.forEach(z => { if (z.b < a || z.a > b) return; let X1 = sx(Math.max(a, z.a)), X2 = sx(Math.min(b, z.b)); if (X2 - X1 < 4) { const m = (X1 + X2) / 2; X1 = m - 2; X2 = m + 2; } g.fillStyle = 'rgba(190,24,93,.12)'; g.fillRect(X1, MT, X2 - X1, ph); g.strokeStyle = 'rgba(190,24,93,.55)'; g.setLineDash([3, 3]); g.strokeRect(X1 + .5, MT + .5, Math.max(1, X2 - X1 - 1), ph - 1); g.setLineDash([]); if (X1 - lastY > 150) { g.fillStyle = '#be185d'; g.font = 'bold 11px Segoe UI,system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('ADDED WELD (not measured)', X2 + 3, MT + 16); lastY = X1; } });
