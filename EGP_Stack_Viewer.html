@@ -891,10 +891,18 @@ function featRows(spans, rows) {
     r.why = (hv === hv ? 'sensor shift ' + (r.hx === r.hx ? r.hx.toFixed(1) + 'x a plain pipe' : hv.toFixed(2)) + (se === '+' ? ' (above the usual)' : ' (usual level)') : 'no sensor data') + (bend ? '; direction change ' + (p.t === p.t ? p.t.toFixed(1) + '\u00b0' + (deg > 0 ? ' (pipebook ' + deg.toFixed(1) + '\u00b0)' : '') + (tT === tT ? (im === '+' ? ', above the usual ' + tT.toFixed(1) + '\u00b0' : im === '?' ? ', the usual noise ' + tT.toFixed(1) + '\u00b0 is too close to judge' : ', not above the usual ' + tT.toFixed(1) + '\u00b0') : '') : 'no PITCH/YAW') : '');
     rows.push(r);
   });
-  return { nNull: NUL.length, tH1, tT };
+  const nn = NUL.length, pI = (NUL.filter(p => p.t === p.t && tT === tT && p.t > tT).length + 1) / (nn + 2), pS = (NUL.filter(p => p.h1 === p.h1 && tH1 === tH1 && p.h1 > tH1).length + 1) / (nn + 2);
+  return { nNull: nn, tH1, tT, pAny: 1 - (1 - pI) * (1 - pS) };
 }
 function noMatch(quiet, msg) { PM.on = false; PM.rows = []; PM.extra = []; PM.zones = []; if (!quiet) { S.msg = msg; draw(); } mRender(); }
 const cntSt = (L, s) => L.filter(r => r.st === s).length;
+function binTail(n, k, p) { let t = 0, c = 1; for (let i = 0; i <= n; i++) { if (i > 0) c = c * (n - i + 1) / i; if (i >= k) t += c * Math.pow(p, i) * Math.pow(1 - p, n - i); } return Math.min(1, t); }
+function chanceText(rows, fe) {
+  const B = rows.filter(r => r.kind === 'bend' && (r.st === 'ok' || r.st === 'weak' || r.st === 'miss')), n = B.length, k = B.filter(r => r.st !== 'miss').length;
+  if (!n || !(fe.pAny > 0)) return '';
+  const q = binTail(n, k, fe.pAny), pc = (100 * fe.pAny).toFixed(0);
+  return 'Bend check: ' + k + ' of ' + n + ' pipebook bends show a turn or sensor shift above the plain-pipe level. A plain pipe passes this test about ' + pc + '% of the time, so ' + (k ? 'seeing this many by luck has a probability of ' + (q < 0.001 ? 'under 0.1' : (100 * q).toFixed(q < 0.1 ? 1 : 0)) + '%' : 'not seeing any is what luck would give too') + '. ' + (PB.auto ? 'The line-up is automatic and not pinned to a known feature, so a low score does not show that the pipebook is wrong: pin one known bend, tee or marker (Line up row) and run again. ' : (PB.anch.length < 2 ? 'The line-up is pinned at one point; this is a real test of the other bends. ' : ''));
+}
 function bendText(rows, fe) {
   const B = rows.filter(r => r.kind === 'bend'), O = rows.filter(r => r.kind === 'feat'), X = rows.filter(r => r.kind === 'xturn');
   return (B.length ? 'Bends: ' + cntSt(B, 'ok') + ' of ' + B.length + ' seen' + (cntSt(B, 'weak') ? ', ' + cntSt(B, 'weak') + ' in one of the two checks only' : '') + ', ' + cntSt(B, 'miss') + ' not seen' + (cntSt(B, 'na') ? ', ' + cntSt(B, 'na') + ' could not be judged (' + (G.imu ? 'noise too high or no motion there' : 'no PITCH/YAW') + ')' : '') + '. ' : 'No pipebook bends in the checked stretches. ') +
@@ -966,7 +974,7 @@ function runMatch2(quiet) {
   PM.sum = 'Welds: ' + ok + ' of the ' + expN + ' pipebook welds in these stretches (' + Math.round(100 * real) + '%) have a weld spike within ' + (tol / 1000) + ' m' + (weak ? ', ' + weak + ' only a weak spike' : '') + ', ' + miss + ' not seen' + (na ? ', ' + na + ' fall where the tool did not move' : '') + '; ' + ex + ' spike' + (ex === 1 ? ' has' : 's have') + ' no pipebook weld.\n' +
     'Data: ' + sp.n + ' weld spikes (at least ' + sp.lv + 'x the usual level) in ' + zones.length + ' stretch' + (zones.length === 1 ? '' : 'es') + ' where the tool moved' + (lone > 0 ? ' (' + lone + ' more are alone and not used)' : '') + '. ' + (sc === sc ? 'Inside a stretch the odometer reads ' + sc.toFixed(3) + ' of the pipebook length. ' : '') + 'The pipebook was fitted to each stretch on its own (' + (all ? 'anywhere in the pipebook' : Q ? 'moved by up to ' + Q + ' pipes from your line-up' : 'at your line-up, only scale and phase fitted') + ').\n' +
     'Check: with the same pipe lengths in random order the fit still matches ' + Math.round(100 * shuf) + '% (' + (real - shuf >= 0.15 ? 'clearly worse, so the data do support the pipebook order of pipe lengths' : 'about the same, so the data confirm the weld spacing but cannot confirm which pipe is which') + ')' + (tie ? '; in ' + tie + ' of ' + zones.length + ' stretches a different pipe or position fits just as well' : '') + '.\n' +
-    bendText(rows, fe) + '\nOnly measured data is used; added weld, bend and wave signals are ignored.' + addedNote() + ' (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)';
+    bendText(rows, fe) + '\n' + chanceText(rows, fe) + '\nOnly measured data is used; added weld, bend and wave signals are ignored.' + addedNote() + ' (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)';
   if (!quiet) S.msg = 'Pipebook matched with the data: ' + zones.length + ' stretch' + (zones.length === 1 ? '' : 'es') + ', ' + ok + ' of ' + expN + ' pipebook welds have a weld spike. See the tables under the controls.';
   mRender(); if (!quiet) draw();
 }

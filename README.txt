@@ -126,8 +126,15 @@ Match pipebook with data (added 2026-12-19, second method added the same day)
 - Copies from before the changes: EGP_Stack_Viewer.html.before_match (before
   the first method) and EGP_Stack_Viewer.html.before_match2 (before the new
   method); README.txt.before_match2.
+- Bend check with a chance figure (added 2026-12-21): the summary now says how many
+  pipebook bends show a turn or sensor shift above the plain-pipe level, how often
+  a plain pipe passes the same test, and how likely this many hits are by luck.
+  To make it a real test, pin one known bend, tee or marker first (Line up row:
+  the ODDO of that point and its pipe), then click Match with data again. With
+  the automatic line-up a low score does not show the pipebook is wrong.
 - Odometer max_oddo (added 2026-12-21): new choice in the Odometer box. It is the
   highest of the four wheel counts, restarts in every log file, so the viewer
   joins the files end to end. Inside a moving stretch it reads about 0.98 to 0.99
   of the pipebook length (ODDO2 about 0.92), but it also counts while the tool
   stands still. Choose it before loading the logs.
+- Copies from before this change: EGP_Stack_Viewer.html.before_match4, README.txt.before_match4.
