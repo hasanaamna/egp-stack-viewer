@@ -67,7 +67,7 @@ input[type=file]{display:none}
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <button class="big pri" id="bFiles">Choose CSV files</button>
   <button class="big" id="bFolder">Choose a folder</button>
-  <span class="lab" style="margin-left:auto">Odometer</span><select id="odo"><option>ODDO1</option><option selected>ODDO2</option><option>ODDO3</option><option>ODDO4</option></select>
+  <span class="lab" style="margin-left:auto">Odometer</span><select id="odo"><option>ODDO1</option><option selected>ODDO2</option><option>ODDO3</option><option>ODDO4</option><option title="Highest of the four wheel counts, restarts in every file; files are joined end to end">max_oddo</option></select>
  </div>
  <input id="fFiles" type="file" accept=".csv,text/csv" multiple>
  <input id="fFolder" type="file" webkitdirectory multiple>
@@ -154,7 +154,7 @@ function kickEvents(Xr, mz, mv, n) {
   return { ex: Float64Array.from(ex), emz: Float32Array.from(emz), ebg: Float32Array.from(ebg) };
 }
 self.onmessage = async e => {
-  const { id, file, odo, gmin, bin } = e.data;
+  const { id, file, odo, gmin, bin, off } = e.data, OFF = off || 0;
   try {
     const txt = await file.text();
     let p = txt.indexOf('\n'); if (p < 0) throw new Error('empty file');
@@ -172,7 +172,7 @@ self.onmessage = async e => {
       const line = txt.slice(s, e2); s = e2 + 1;
       if (line.length < 3) continue;
       const a = line.split(',');
-      const x = +a[oi]; if (!(x === x)) { bad++; continue; }
+      const x = +a[oi] + OFF; if (!(x === x)) { bad++; continue; }
       let ok = true; for (let c = 0; c < 48; c++) { const y = +a[H[c]]; if (!(y === y)) { ok = false; break; } v[c] = y; }
       if (!ok) { bad++; continue; }
       const gi = Math.floor((x - gmin) / bin);
@@ -266,6 +266,7 @@ async function load(list) {
   }
   if (!info.length) { prog(0, 1, 'None of the files could be read.'); $('perr').textContent = errs.slice(0, 20).join('\n'); return; }
   info.sort((a, b) => Math.min(a.first, a.last) - Math.min(b.first, b.last));
+  if (odo === 'max_oddo') { let bs = info[0].first; for (const f of info) { f.off = bs - f.first; bs += f.last - f.first; f.first += f.off; f.last += f.off; } }
   const gmin = Math.min(...info.map(f => Math.min(f.first, f.last))) - 1000, gmax = Math.max(...info.map(f => Math.max(f.first, f.last))) + 1000;
   const k = Math.max(1, Math.ceil((gmax - gmin) / BASESTEP / MAXBINS)), bin = BASESTEP * k, nb = Math.ceil((gmax - gmin) / bin) + 1;
   const sums = new Float32Array(NC * nb), cnt = new Float32Array(nb), aS = new Float32Array(3 * nb), aC = new Float32Array(nb), mvc = new Float32Array(nb), SPK = []; let hasImu = false;
@@ -275,7 +276,7 @@ async function load(list) {
   let next = 0, done = 0, doneMB = 0, rows = 0, bad = 0;
   await new Promise(resolve => {
     const workers = [];
-    const give = w => { if (next >= info.length) { w.terminate(); if (done === info.length) resolve(); return; } const id = next++; w.postMessage({ id, file: info[id].file, odo, gmin, bin }); };
+    const give = w => { if (next >= info.length) { w.terminate(); if (done === info.length) resolve(); return; } const id = next++; w.postMessage({ id, file: info[id].file, odo, gmin, bin, off: info[id].off || 0 }); };
     for (let i = 0; i < NW; i++) {
       const w = new Worker(wurl); workers.push(w);
       w.onmessage = e => {
@@ -321,7 +322,7 @@ async function load(list) {
   let imu = null; // PITCH (deg) and YAW (as sin, cos) per bin, NaN where no reading; used only by Match with data
   if (hasImu) { imu = { p: new Float32Array(nb2), s: new Float32Array(nb2), c: new Float32Array(nb2) }; for (let i = 0; i < nb2; i++) { const n = aC[s0 + i]; imu.p[i] = n ? aS[s0 + i] / n : NaN; imu.s[i] = n ? aS[nb + s0 + i] / n : NaN; imu.c[i] = n ? aS[2 * nb + s0 + i] / n : NaN; } }
   const logs = good.map(f => ({ name: logName(f.name), short: short(f.name), a: Math.min(f.first, f.last), b: Math.max(f.first, f.last) })).sort((p, q) => p.a - q.a);
-  const warn = [];
+  const warn = []; if (odo === 'max_oddo') warn.push('max_oddo restarts in every file, so the files were joined end to end using each file\'s own distance. It reads closest to true pipe length inside a moving stretch, but it also counts while the tool stands still.');
   const ov2 = []; for (let i = 1; i < logs.length; i++) if (logs[i].a < logs[i - 1].b - 1000) ov2.push(logs[i - 1].name + ' / ' + logs[i].name);
   if (ov2.length) warn.push(ov2.length + ' pair(s) of files cover the same ' + odo + ' stretch (' + ov2.slice(0, 3).join(', ') + (ov2.length > 3 ? ', ...' : '') + '); their lines are averaged together there. Pick one copy of each log to avoid this.');
   if (bad) warn.push(bad.toLocaleString() + ' unreadable rows skipped.');
